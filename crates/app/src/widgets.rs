@@ -141,10 +141,27 @@ pub fn segmented(
 
 /// Underlined tab strip ("SelectorBar"). Returns true on change.
 pub fn tabs(ui: &mut Ui, labels: &[&str], selected: &mut usize) -> bool {
+    const GAP: f32 = 2.0;
     let pal = theme::current(ui.ctx());
     let mut changed = false;
+    // Labels wider than the panel would push it out of the window: first
+    // the padding shrinks, then the longest labels are cut.
+    let n = labels.len().max(1) as f32;
+    let room = ui.available_width() - GAP * (n - 1.0);
+    let natural: Vec<f32> = labels
+        .iter()
+        .map(|l| {
+            ui.painter()
+                .layout_no_wrap(l.to_string(), theme::semibold(13.5), pal.text)
+                .size()
+                .x
+                .ceil()
+        })
+        .collect();
+    let pad = ((room - natural.iter().sum::<f32>()) / n).clamp(8.0, 20.0);
+    let widths = share_width(&natural, room - pad * n);
     ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 2.0;
+        ui.spacing_mut().item_spacing.x = GAP;
         for (i, l) in labels.iter().enumerate() {
             let sel = i == *selected;
             let font = if sel {
@@ -152,13 +169,18 @@ pub fn tabs(ui: &mut Ui, labels: &[&str], selected: &mut usize) -> bool {
             } else {
                 FontId::proportional(13.5)
             };
-            let galley = ui.painter().layout_no_wrap(
+            let mut job = egui::text::LayoutJob::simple_singleline(
                 l.to_string(),
                 font,
                 if sel { pal.text } else { pal.text_dim },
             );
-            let size = vec2(galley.size().x + 20.0, 34.0);
-            let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
+            job.wrap = egui::text::TextWrapping::truncate_at_width(widths[i]);
+            let galley = ui.painter().layout_job(job);
+            let size = vec2(galley.size().x + pad, 34.0);
+            let (rect, mut resp) = ui.allocate_exact_size(size, Sense::click());
+            if galley.elided {
+                resp = resp.on_hover_text(*l);
+            }
             if resp.hovered() && !sel {
                 ui.painter()
                     .rect_filled(rect.shrink2(vec2(0.0, 3.0)), 4.0, pal.card_hover);
@@ -185,6 +207,20 @@ pub fn tabs(ui: &mut Ui, labels: &[&str], selected: &mut usize) -> bool {
         }
     });
     changed
+}
+
+/// Shares `room` between items of `natural` widths: everything as is when
+/// it fits, else the widest items are cut to a common width.
+fn share_width(natural: &[f32], room: f32) -> Vec<f32> {
+    let mut order: Vec<usize> = (0..natural.len()).collect();
+    order.sort_by(|&a, &b| natural[a].total_cmp(&natural[b]));
+    let mut out = vec![0.0; natural.len()];
+    let mut left = room.max(0.0);
+    for (done, &i) in order.iter().enumerate() {
+        out[i] = natural[i].min(left / (natural.len() - done) as f32);
+        left -= out[i];
+    }
+    out
 }
 
 /// WinUI-style toggle switch with a label on the right. Returns true when
@@ -409,5 +445,19 @@ fn shorten(chars: &[char], n: usize, keep_end: bool) -> String {
         let mut s: String = chars[..n].iter().collect();
         s.push('…');
         s
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::share_width;
+
+    #[test]
+    fn share_width_cuts_only_the_widest() {
+        assert_eq!(share_width(&[50.0, 90.0, 40.0], 200.0), [50.0, 90.0, 40.0]);
+        assert_eq!(share_width(&[50.0, 90.0, 40.0], 150.0), [50.0, 60.0, 40.0]);
+        assert_eq!(share_width(&[80.0, 90.0, 20.0], 120.0), [50.0, 50.0, 20.0]);
+        assert_eq!(share_width(&[10.0], -5.0), [0.0]);
+        assert!(share_width(&[], 10.0).is_empty());
     }
 }

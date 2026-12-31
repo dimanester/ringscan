@@ -56,7 +56,7 @@ use eframe::egui::{
     self, CentralPanel, Context, Frame, Key, Modifiers, PointerButton, Rect, Stroke, TextureHandle,
     Theme, Ui, ViewportCommand, pos2,
 };
-use ringscan_core::{NONE, NodeId, stats};
+use ringscan_core::{Lang, NONE, NodeId, stats};
 
 use crate::actions::{Action, MenuTarget};
 use crate::chart::{self, Transition};
@@ -160,8 +160,11 @@ pub struct App {
     script_mode: bool,
     /// Settings and egui memory are loaded and saved.
     persist: bool,
-    os_uk: bool,
+    os_lang: Lang,
     ui_font: UiFont,
+    /// The system font fallback is set up for Simplified Chinese (`None`
+    /// before it is set up at all); see [`theme::font_fallback`].
+    font_zh: Option<bool>,
     clock: Instant,
     now_unix: i64,
     /// The scan shown; `focus`, `back` and `selected` are ids of its tree.
@@ -226,6 +229,8 @@ pub struct App {
     /// Screen rects of the sidebar's "Support" link, "Choose folder…" and
     /// Recycle Bin card (harness probes; empty while the sidebar is hidden).
     sidebar_probes: Vec<(&'static str, Rect)>,
+    /// Same for the toolbar, see [`panels::ToolbarOut::probes`].
+    toolbar_probes: Vec<(&'static str, Rect)>,
     /// Link "opened" in script mode (see `Action::OpenUrl`).
     opened_url: Option<&'static str>,
     /// Window title last sent to the OS.
@@ -307,7 +312,7 @@ impl App {
             // Scripted runs never touch the user's Explorer menu entry.
             platform::use_test_registry_key();
         }
-        let os_uk = platform::ui_lang_ukrainian();
+        let os_lang = platform::ui_lang();
         let demo = opts.demo.is_some() || opts.perf_tree;
         let scan = match (&opts.demo, &opts.path) {
             _ if opts.perf_tree => Scan::demo_uniform(7, 4),
@@ -315,7 +320,7 @@ impl App {
             (None, Some(p)) if scannable(p) => Scan::path(p),
             (None, Some(p)) => {
                 // A missing folder or drive: say so and show "This PC".
-                let tr = Tr::new(settings.lang(os_uk));
+                let tr = Tr::new(settings.lang(os_lang));
                 toasts.error(format!("{}: {}", tr.s.toast_not_found, p.display()), 0.0);
                 Scan::this_pc()
             }
@@ -346,13 +351,14 @@ impl App {
             params: settings.layout_params(12),
             color_mode: settings.color_mode,
             dark,
-            lang: settings.lang(os_uk),
+            lang: settings.lang(os_lang),
             search: 0,
             now: now_unix,
         };
-        App {
-            os_uk,
+        let mut app = App {
+            os_lang,
             ui_font,
+            font_zh: None,
             clock: Instant::now(),
             now_unix,
             status: ScanStatus::default(),
@@ -397,6 +403,7 @@ impl App {
             last_copied: None,
             support: crate::support::Support::default(),
             sidebar_probes: Vec::new(),
+            toolbar_probes: Vec::new(),
             opened_url: None,
             title: String::new(),
             popup_was_open: false,
@@ -409,11 +416,29 @@ impl App {
             script_mode,
             persist,
             settings,
-        }
+        };
+        // Before the first frame, so its text already has the right fonts.
+        app.sync_font_fallback(ctx);
+        app
     }
 
     fn tr(&self) -> Tr {
-        Tr::new(self.settings.lang(self.os_uk))
+        Tr::new(self.settings.lang(self.os_lang))
+    }
+
+    /// Points the system font fallback at the UI language when it switches
+    /// to or from Simplified Chinese.
+    fn sync_font_fallback(&mut self, ctx: &Context) {
+        let zh = self.settings.lang(self.os_lang) == Lang::Zh;
+        if self.font_zh == Some(zh) {
+            return;
+        }
+        self.font_zh = Some(zh);
+        // Headless tests keep egui's default context, which has no system
+        // fonts, so their layout does not depend on the machine.
+        if !cfg!(test) {
+            theme::font_fallback(ctx, zh);
+        }
     }
 
     fn now(&self) -> f64 {
@@ -522,7 +547,7 @@ impl App {
             params: self.settings.layout_params(auto),
             color_mode: self.settings.color_mode,
             dark,
-            lang: self.settings.lang(self.os_uk),
+            lang: self.settings.lang(self.os_lang),
             search: highlight.map_or(0, |h| h.1),
             now: self.now_unix,
         };
@@ -943,6 +968,7 @@ impl eframe::App for App {
         self.update_search(&ctx);
         self.ensure_model(&ctx, false);
 
+        self.sync_font_fallback(&ctx);
         let tr = self.tr();
         let pal = theme::current(&ctx);
         let now = self.now();
@@ -991,6 +1017,7 @@ impl eframe::App for App {
             }
         }
         self.search_has_focus = tb_out.search_has_focus;
+        self.toolbar_probes = tb_out.probes;
         self.actions.extend(tb_out.actions);
         if self.settings.theme != before.theme {
             theme::apply_theme_pref(&ctx, self.settings.theme);

@@ -5,7 +5,7 @@
 //! * [`drives`] — `ringscan_win::drives` (label, file system, kind, sizes;
 //!   never waits more than 1.5 s for a dead drive, so the app calls it on a
 //!   background thread);
-//! * [`ui_lang_ukrainian`], [`is_elevated`], [`relaunch_elevated`];
+//! * [`ui_lang`] ([`lang_for_langid`]), [`is_elevated`], [`relaunch_elevated`];
 //! * [`open`], [`reveal`], [`properties`], [`open_installed_apps`],
 //!   [`relaunch_elevated`]: shell calls. The app runs them on the **shell
 //!   thread** ([`on_shell_thread`]), never on the UI thread: `ShellExecuteEx`
@@ -107,9 +107,36 @@ pub fn drives() -> Vec<DriveInfo> {
         .collect()
 }
 
-/// Is the Windows display language Ukrainian (`GetUserDefaultUILanguage`)?
-pub fn ui_lang_ukrainian() -> bool {
-    ringscan_win::ui_lang_ukrainian()
+/// The Windows display language as a UI language
+/// (`GetUserDefaultUILanguage`, see [`lang_for_langid`]).
+pub fn ui_lang() -> ringscan_core::Lang {
+    lang_for_langid(ringscan_win::ui_language())
+}
+
+/// Maps a Windows LANGID to the UI language: Ukrainian, Spanish, German and
+/// French by their primary language (any region), Chinese only when it is
+/// written in Simplified characters (zh-CN, zh-SG, zh-Hans: Taiwan, Hong
+/// Kong and Macao use Traditional ones, which the Chinese table is not),
+/// everything else English.
+pub fn lang_for_langid(langid: u16) -> ringscan_core::Lang {
+    use ringscan_core::Lang;
+    // Primary languages and Chinese sublanguages from winnt.h.
+    const LANG_CHINESE: u16 = 0x04;
+    const LANG_GERMAN: u16 = 0x07;
+    const LANG_SPANISH: u16 = 0x0A;
+    const LANG_FRENCH: u16 = 0x0C;
+    const LANG_UKRAINIAN: u16 = 0x22;
+    // 0x00: zh-Hans (0x0004), 0x02: zh-CN, 0x04: zh-SG, 0x1E: zh (0x7804).
+    const SIMPLIFIED: [u16; 4] = [0x00, 0x02, 0x04, 0x1E];
+    let (primary, sub) = (langid & 0x3FF, langid >> 10);
+    match primary {
+        LANG_UKRAINIAN => Lang::Uk,
+        LANG_SPANISH => Lang::Es,
+        LANG_GERMAN => Lang::De,
+        LANG_FRENCH => Lang::Fr,
+        LANG_CHINESE if SIMPLIFIED.contains(&sub) => Lang::Zh,
+        _ => Lang::En,
+    }
 }
 
 /// Does this process run elevated (administrator token)?
@@ -531,6 +558,34 @@ impl SystemInfo {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn windows_languages_map_to_ui_languages() {
+        use ringscan_core::Lang;
+        for (langid, lang) in [
+            (0x0422, Lang::Uk), // uk-UA
+            (0x0409, Lang::En), // en-US
+            (0x0809, Lang::En), // en-GB
+            (0x0C0A, Lang::Es), // es-ES
+            (0x080A, Lang::Es), // es-MX
+            (0x0407, Lang::De), // de-DE
+            (0x0807, Lang::De), // de-CH
+            (0x040C, Lang::Fr), // fr-FR
+            (0x0C0C, Lang::Fr), // fr-CA
+            (0x0804, Lang::Zh), // zh-CN
+            (0x1004, Lang::Zh), // zh-SG
+            (0x0004, Lang::Zh), // zh-Hans
+            (0x7804, Lang::Zh), // zh
+            (0x0404, Lang::En), // zh-TW: Traditional
+            (0x0C04, Lang::En), // zh-HK: Traditional
+            (0x7C04, Lang::En), // zh-Hant
+            (0x0419, Lang::En), // ru-RU: no Russian table
+            (0x0415, Lang::En), // pl-PL
+            (0x0000, Lang::En), // off Windows
+        ] {
+            assert_eq!(lang_for_langid(langid), lang, "{langid:#06x}");
+        }
+    }
 
     #[test]
     fn only_plain_https_links_open() {

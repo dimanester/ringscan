@@ -32,13 +32,15 @@ pub fn relaunch_elevated(args: &[String]) -> io::Result<()> {
     }
 }
 
-/// Whether the user's Windows display language is Ukrainian
-/// (`GetUserDefaultUILanguage`, primary language `LANG_UKRAINIAN`).
-pub fn ui_lang_ukrainian() -> bool {
+/// The user's Windows display language as a LANGID
+/// (`GetUserDefaultUILanguage`): the primary language in the low 10 bits
+/// (`LANG_UKRAINIAN` = 0x22, ...), the sublanguage above them (0x0804 is
+/// zh-CN, 0x0404 zh-TW). 0 off Windows. The app maps it to a UI language.
+pub fn ui_language() -> u16 {
     #[cfg(windows)]
-    return imp::ui_lang_ukrainian();
+    return imp::ui_language();
     #[cfg(not(windows))]
-    false
+    0
 }
 
 /// Turns off the system's critical-error and open-file dialogs for the whole
@@ -101,7 +103,6 @@ mod imp {
     use windows_sys::Win32::System::Diagnostics::Debug::{
         SEM_FAILCRITICALERRORS, SEM_NOOPENFILEERRORBOX, SetErrorMode,
     };
-    use windows_sys::Win32::System::SystemServices::LANG_UKRAINIAN;
     use windows_sys::Win32::System::Threading::{
         GetCurrentProcess, GetCurrentProcessId, OpenProcessToken,
     };
@@ -138,10 +139,9 @@ mod imp {
         ok != 0 && elevation.TokenIsElevated != 0
     }
 
-    pub(super) fn ui_lang_ukrainian() -> bool {
+    pub(super) fn ui_language() -> u16 {
         // SAFETY: plain FFI call.
-        let lang = unsafe { GetUserDefaultUILanguage() };
-        u32::from(lang & 0x3FF) == LANG_UKRAINIAN
+        unsafe { GetUserDefaultUILanguage() }
     }
 
     pub(super) fn disable_error_dialogs() {
@@ -285,8 +285,8 @@ mod tests {
     fn process_queries_do_not_crash() {
         // The automated runs are not elevated; just exercise the calls.
         let elevated = is_elevated();
-        let uk = ui_lang_ukrainian();
-        eprintln!("is_elevated = {elevated}, ui_lang_ukrainian = {uk}");
+        let lang = ui_language();
+        eprintln!("is_elevated = {elevated}, ui_language = {lang:#06x}");
         disable_error_dialogs();
     }
 }

@@ -190,6 +190,8 @@ fn main() -> eframe::Result {
         centered: true,
         persist_window: !scripted || keep_state,
         wgpu_options: wgpu_options(),
+        // The app sets up its own, for the UI language (theme::font_fallback).
+        system_font_fallback: false,
         ..Default::default()
     };
     if scripted {

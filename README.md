@@ -12,7 +12,8 @@ the center is the folder you are looking at, each ring outward is one
 folder level deeper, and each arc's angle is proportional to its size, so
 the big folders stand out at a glance. Run as administrator, it reads a
 whole NTFS drive in seconds. It is a single portable `.exe` with no
-installer, and its interface is in English and Ukrainian. RingScan is a
+installer, and its interface is in English, Ukrainian, Spanish, German,
+French and Simplified Chinese. RingScan is a
 modern remake of Steffen Gerlach's *Scanner* 2.13 (the classic freeware
 disk usage visualizer), and an alternative to tools like WinDirStat,
 WizTree, SpaceSniffer and TreeSize for people who prefer a sunburst chart.

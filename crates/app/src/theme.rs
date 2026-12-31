@@ -5,8 +5,9 @@
 //!   headings) and falls back to *Segoe UI*; the files are read at start-up,
 //!   nothing is bundled. Icons come from *Segoe Fluent Icons* (Windows 11)
 //!   or *Segoe MDL2 Assets* (Windows 10), which share code points. egui's
-//!   bundled fonts stay in the fallback chain, and eframe's system font
-//!   provider covers any other script on demand.
+//!   bundled fonts stay in the fallback chain, and the system font provider
+//!   covers any other script on demand ([`font_fallback`]: in Simplified
+//!   Chinese, Han characters come from the Simplified Chinese font).
 //! * **Styles.** One [`egui::Style`] per theme, set with `set_style_of`, so
 //!   following the Windows light/dark setting is egui's job; [`Pal`] holds
 //!   the matching colors for custom-painted widgets. The palette follows
@@ -260,6 +261,24 @@ pub fn install(ctx: &egui::Context) -> UiFont {
     ctx.set_style_of(Theme::Light, style(false));
     ctx.set_style_of(Theme::Dark, style(true));
     ui_font
+}
+
+/// Sets up the system font fallback: fonts the OS picks for the scripts
+/// the UI fonts lack, loaded on demand (memory-mapped, nothing bundled).
+///
+/// The OS picks between the Chinese and Japanese fonts for Han characters
+/// by locale, and egui's provider uses the Windows display language for
+/// that. On a Windows that is not Chinese that can be the Japanese font
+/// (Yu Gothic: Japanese glyph shapes, and many simplified characters
+/// missing), so the Simplified Chinese UI asks for `zh-Hans` instead
+/// (Microsoft YaHei on Windows). Other languages keep the Windows locale,
+/// so a Japanese Windows still shows Japanese file names in its own font.
+pub fn font_fallback(ctx: &egui::Context, simplified_chinese: bool) {
+    let mut provider = egui_system_font_provider::SystemFontProvider::new();
+    if simplified_chinese {
+        provider = provider.with_locale(Some("zh-Hans"));
+    }
+    ctx.set_font_providers(vec![Arc::new(provider)]);
 }
 
 pub fn apply_theme_pref(ctx: &egui::Context, pref: ThemePref) {

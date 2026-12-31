@@ -709,12 +709,26 @@ fn process_info_matches_system_tools() {
         "$p = (Get-ItemProperty 'HKCU:\\Control Panel\\Desktop' -Name PreferredUILanguages -ErrorAction SilentlyContinue).PreferredUILanguages\n\
          if ($p) { $p[0] } else { [Globalization.CultureInfo]::InstalledUICulture.Name }",
     );
-    assert_eq!(
-        ringscan_win::ui_lang_ukrainian(),
-        lang.trim().starts_with("uk"),
-        "display language {lang:?}"
+    // The primary language (low 10 bits of the LANGID) must match the tag:
+    // uk 0x22, en 0x09, es 0x0A, de 0x07, fr 0x0C, zh 0x04, ru 0x19.
+    let id = ringscan_win::ui_language();
+    let primary = match lang.trim().split('-').next().unwrap_or("") {
+        "uk" => Some(0x22),
+        "en" => Some(0x09),
+        "es" => Some(0x0A),
+        "de" => Some(0x07),
+        "fr" => Some(0x0C),
+        "zh" => Some(0x04),
+        "ru" => Some(0x19),
+        _ => None,
+    };
+    if let Some(p) = primary {
+        assert_eq!(id & 0x3FF, p, "display language {lang:?}, LANGID {id:#06x}");
+    }
+    eprintln!(
+        "elevated = {elevated}, display language = {} (LANGID {id:#06x})",
+        lang.trim()
     );
-    eprintln!("elevated = {elevated}, display language = {}", lang.trim());
 }
 
 /// Touches the user's clipboard, so it only runs on request

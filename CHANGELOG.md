@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Spanish, German, French and Simplified Chinese** interface, with each
+  language's own number format and plurals. "Auto" follows the Windows
+  display language; the language can also be picked in the settings.
+  The translations are based on the work of
+  [@paulbelltower-droid](https://github.com/paulbelltower-droid) in their
+  fork. Corrections from native speakers are welcome.
+- In Simplified Chinese, Chinese characters always come from the Simplified
+  Chinese system font (Microsoft YaHei), also on a Windows in another
+  language.
+
+### Fixed
+
+- In the smallest window the tabs of the details panel no longer push it
+  over the window edge, and the search box gives way so that the address
+  bar stays readable.
+
 ## [0.1.1] - 2026-11-15
 
 ### Changed

@@ -1,16 +1,19 @@
-//! All user-visible text, in Ukrainian and English.
+//! All user-visible text, in Ukrainian, English, Spanish, German, French and
+//! Chinese (Simplified).
 //!
 //! Every string lives in one [`Strings`] table per language. A struct (not a
 //! key → string map) makes a missing translation a compile error, so the
-//! Ukrainian UI can never leak an English string. Text with numbers goes
+//! localized UI can never leak an English string. Text with numbers goes
 //! through the small helper methods on [`Tr`], which pick the right plural
-//! form (Ukrainian has three: 1 файл, 2 файли, 5 файлів) and number
+//! form (Ukrainian has three: 1 файл, 2 файли, 5 файлів; English, Spanish,
+//! German and French have one and other; Chinese has one form) and number
 //! formatting from `ringscan_core::format`.
 //!
-//! Counts are grouped with a no-break space (U+00A0) in Ukrainian, as
-//! Windows does for uk-UA, not with the narrow one (U+202F): in Segoe UI
-//! Variable the narrow space is 1.7 px wide at 12.5 px, no wider than the
-//! side bearings of a "1" or "7", so `1 137 193` read as `1137193`.
+//! Counts are grouped with a no-break space (U+00A0) in Ukrainian and
+//! French, with a dot in Spanish and German and with a comma in Chinese
+//! and English. U+00A0 is used rather than the narrow no-break space (U+202F):
+//! in Segoe UI Variable the narrow space is 1.7 px wide at 12.5 px, no wider
+//! than the side bearings of a "1" or "7", so `1 137 193` read as `1137193`.
 //!
 //! The UI reads the active table through [`Tr`], a `Copy` handle created
 //! once per frame from the language setting.
@@ -350,6 +353,608 @@ pub static UK: Strings = Strings {
     ],
 };
 
+pub static ZH: Strings = Strings {
+    app_name: "RingScan",
+    this_pc: "此电脑",
+    drives: "磁盘",
+    local_disk: "本地磁盘",
+    choose_folder: "选择文件夹…",
+    choose_folder_tip: "扫描任意文件夹",
+    recycle_bin: "回收站",
+    empty_bin: "清空…",
+    installed_apps: "已安装的应用",
+    installed_apps_tip: "打开“设置 › 应用 › 已安装的应用”",
+    unknown: "未知",
+    scan_drive_tip: "扫描磁盘",
+    back_tip: "后退 (Alt+←, Backspace)",
+    up_tip: "上一级 (Alt+↑)",
+    rescan_tip: "重新扫描当前文件夹 (F5)",
+    cancel_scan_tip: "停止扫描",
+    search_hint: "搜索",
+    search_tip: "在当前文件夹中按名称搜索 (Ctrl+F)",
+    clear_search_tip: "清除搜索 (Esc)",
+    on_disk: "占用空间",
+    logical: "逻辑大小",
+    size_mode_tip: "磁盘占用空间（考虑压缩）或文件逻辑大小",
+    colors_folders: "文件夹",
+    colors_types: "文件类型",
+    colors_age: "时间",
+    color_mode_tip: "图表配色",
+    settings: "设置",
+    language: "语言",
+    lang_auto: "跟随系统",
+    theme: "主题",
+    theme_system: "跟随系统",
+    theme_light: "浅色",
+    theme_dark: "深色",
+    show_free: "显示可用空间",
+    max_depth: "环数",
+    rings_auto: "自动",
+    rings_auto_tip: "在窗口内尽量多显示几环，并为名称留出空间",
+    rings_fixed_tip: "关闭“自动”即可指定环数",
+    min_arc: "最小弧度",
+    explorer_menu: "资源管理器右键菜单项",
+    explorer_menu_tip: "为文件夹和磁盘添加“在 RingScan 中打开”（仅当前用户）",
+    run_as_admin: "以管理员身份重新启动",
+    run_as_admin_tip: "快速 NTFS 扫描会读取 MFT，需要管理员权限",
+    panel_toggle_tip: "显示或隐藏面板",
+    scan_parent_tip: "扫描此文件夹",
+    support: "支持",
+    support_menu: "支持 RingScan…",
+    support_title: "支持 RingScan",
+    support_text: "RingScan 是免费的开源软件。如果它帮到了您，可以支持它的开发。",
+    support_jar: "Monobank 募捐罐",
+    support_jar_sub: "支持银行卡、Apple Pay、Google Pay，任何国家/地区均可",
+    support_usdt_warn: "仅限 TRON (TRC-20) 网络",
+    support_btc_warn: "仅限 Bitcoin 网络",
+    support_copy: "复制地址",
+    support_copied: "地址已复制",
+    support_all: "在 GitHub 上查看所有方式",
+    close: "关闭",
+    free_space: "可用空间",
+    unaccounted: "未统计空间",
+    unaccounted_note: "扫描无法看到的已用空间（系统或不可访问的数据）",
+    reserved: "Windows 保留空间",
+    reserved_note: "Windows 保留的空间（用于更新和 NTFS）；其中没有文件",
+    orphaned: "孤立文件",
+    reparse_note: "目录联接或符号链接：不计入内容",
+    error_note: "无法完整读取",
+    cloud_note: "云端文件（仅计入本地部分）",
+    of_parent: "占父级",
+    of_focus: "占当前",
+    modified: "修改时间",
+    click_up_tip: "单击返回上一级",
+    empty: "空",
+    nothing_scanned: "请在左侧选择磁盘或文件夹",
+    menu_zoom: "放大",
+    menu_open: "打开",
+    menu_reveal: "在资源管理器中显示",
+    menu_copy_path: "复制路径",
+    menu_rescan: "重新扫描",
+    menu_recycle: "移到回收站…",
+    menu_delete: "永久删除…",
+    menu_properties: "属性",
+    tab_contents: "内容",
+    tab_largest: "最大的文件",
+    tab_types: "文件类型",
+    col_name: "名称",
+    col_size: "大小",
+    col_percent: "占比",
+    col_files: "文件数",
+    col_modified: "修改时间",
+    no_files: "这里没有文件",
+    computing: "正在计算…",
+    no_ext: "（无扩展名）",
+    nothing_found: "未找到任何内容",
+    search_results: "搜索结果",
+    st_scanning: "正在扫描",
+    st_done: "完成",
+    st_cancelled: "已停止",
+    st_idle: "空闲",
+    bg_stop_tip: "停止后台扫描",
+    method_walk: "遍历文件夹",
+    method_demo: "演示数据",
+    method_mft: "MFT",
+    method_mixed: "MFT + 遍历文件夹",
+    method_pending: "准备中",
+    method_tip_admin: "读取 MFT（快速）需要管理员权限：请在设置中选择“以管理员身份重新启动”",
+    note_not_elevated: "未以管理员身份运行：无法读取 MFT，因此改为遍历文件夹扫描磁盘",
+    note_no_drive_info: "无法读取磁盘信息，因此改为遍历文件夹扫描磁盘",
+    note_folder_only: "MFT 仅适用于整个磁盘，因此改为遍历文件夹扫描该文件夹",
+    focus: "当前文件夹",
+    dlg_recycle_title: "移到回收站？",
+    dlg_delete_title: "永久删除？",
+    dlg_delete_warning: "文件将绕过回收站直接删除，此操作无法撤销。",
+    dlg_empty_title: "清空回收站？",
+    dlg_empty_text: "回收站中的所有项目都将被永久删除。",
+    cancel: "取消",
+    btn_recycle: "移到回收站",
+    btn_delete: "永久删除",
+    btn_empty: "清空回收站",
+    total: "总计",
+    toast_copied: "路径已复制",
+    toast_not_recyclable: "无法移到回收站（只能永久删除）",
+    toast_script_skipped: "脚本模式下已跳过",
+    toast_error: "错误",
+    toast_not_found: "找不到路径",
+    toast_recycled: "已移到回收站",
+    toast_deleted: "已删除",
+    toast_busy: "请等待扫描结束",
+    toast_item_changed: "所选项目在选中后发生了变化（已重新扫描），因此未删除。请重试",
+    toast_open_link_failed: "无法打开链接",
+    grp_video: "视频",
+    grp_audio: "音频",
+    grp_images: "图片",
+    grp_archives: "压缩包与映像",
+    grp_programs: "程序",
+    grp_documents: "文档",
+    grp_code: "代码与数据",
+    grp_system: "系统",
+    grp_other: "其他",
+    age_day: "今天",
+    age_week: "一周",
+    age_month: "一个月",
+    age_year: "一年",
+    age_3y: "3 年",
+    age_10y: "10 年",
+    legend_unaccounted: "未统计 / 保留",
+    month_short: [
+        "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月",
+    ],
+};
+
+pub static ES: Strings = Strings {
+    app_name: "RingScan",
+    this_pc: "Este equipo",
+    drives: "Unidades",
+    local_disk: "Disco local",
+    choose_folder: "Elegir carpeta…",
+    choose_folder_tip: "Analizar cualquier carpeta",
+    recycle_bin: "Papelera",
+    empty_bin: "Vaciar…",
+    installed_apps: "Aplicaciones instaladas",
+    installed_apps_tip: "Abrir Configuración › Aplicaciones › Aplicaciones instaladas",
+    unknown: "desconocido",
+    scan_drive_tip: "Analizar unidad",
+    back_tip: "Atrás (Alt+←, Retroceso)",
+    up_tip: "Subir un nivel (Alt+↑)",
+    rescan_tip: "Volver a analizar la carpeta actual (F5)",
+    cancel_scan_tip: "Detener el análisis",
+    search_hint: "Buscar",
+    search_tip: "Buscar por nombre en la carpeta actual (Ctrl+F)",
+    clear_search_tip: "Borrar búsqueda (Esc)",
+    on_disk: "En disco",
+    logical: "Lógico",
+    size_mode_tip: "Tamaño en disco (con compresión) o tamaño lógico de los archivos",
+    colors_folders: "Carpetas",
+    colors_types: "Tipos",
+    colors_age: "Antigüedad",
+    color_mode_tip: "Colores del gráfico",
+    settings: "Configuración",
+    language: "Idioma",
+    lang_auto: "Predeterminado del sistema",
+    theme: "Tema",
+    theme_system: "Predeterminado del sistema",
+    theme_light: "Claro",
+    theme_dark: "Oscuro",
+    show_free: "Mostrar espacio libre",
+    max_depth: "Anillos",
+    rings_auto: "Automático",
+    rings_auto_tip: "Tantos anillos como quepan en la ventana con espacio para los nombres",
+    rings_fixed_tip: "Desactiva Automático para elegir un número",
+    min_arc: "Arco mínimo",
+    explorer_menu: "Entrada en el menú contextual del Explorador",
+    explorer_menu_tip: "“Abrir en RingScan” para carpetas y unidades (solo el usuario actual)",
+    run_as_admin: "Reiniciar como administrador",
+    run_as_admin_tip: "El análisis rápido de NTFS lee la MFT y requiere permisos de administrador",
+    panel_toggle_tip: "Mostrar u ocultar el panel",
+    scan_parent_tip: "Analizar esta carpeta",
+    support: "Apoyar",
+    support_menu: "Apoyar RingScan…",
+    support_title: "Apoya RingScan",
+    support_text: "RingScan es gratuito y de código abierto. Si te ha ayudado, puedes apoyar su desarrollo.",
+    support_jar: "Hucha de Monobank",
+    support_jar_sub: "Tarjeta, Apple Pay, Google Pay, desde cualquier país",
+    support_usdt_warn: "Solo la red TRON (TRC-20)",
+    support_btc_warn: "Solo la red Bitcoin",
+    support_copy: "Copiar dirección",
+    support_copied: "Dirección copiada",
+    support_all: "Todas las opciones en GitHub",
+    close: "Cerrar",
+    free_space: "Espacio libre",
+    unaccounted: "Sin contabilizar",
+    unaccounted_note: "Espacio usado que el análisis no pudo ver (datos del sistema o inaccesibles)",
+    reserved: "Reservado por Windows",
+    reserved_note: "Espacio que Windows mantiene en reserva (para actualizaciones y NTFS); no contiene archivos",
+    orphaned: "Archivos huérfanos",
+    reparse_note: "Punto de unión o vínculo simbólico: contenido no contabilizado",
+    error_note: "No se pudo leer por completo",
+    cloud_note: "Archivo en la nube (solo se cuenta la parte local)",
+    of_parent: "del superior",
+    of_focus: "del actual",
+    modified: "Modificado",
+    click_up_tip: "Haz clic para subir un nivel",
+    empty: "Vacío",
+    nothing_scanned: "Elige una unidad o una carpeta a la izquierda",
+    menu_zoom: "Acercar",
+    menu_open: "Abrir",
+    menu_reveal: "Mostrar en el Explorador",
+    menu_copy_path: "Copiar ruta",
+    menu_rescan: "Volver a analizar",
+    menu_recycle: "Mover a la Papelera de reciclaje…",
+    menu_delete: "Eliminar permanentemente…",
+    menu_properties: "Propiedades",
+    tab_contents: "Contenido",
+    tab_largest: "Más grandes",
+    tab_types: "Tipos",
+    col_name: "Nombre",
+    col_size: "Tamaño",
+    col_percent: "Proporción",
+    col_files: "Archivos",
+    col_modified: "Modificado",
+    no_files: "Aquí no hay archivos",
+    computing: "Calculando…",
+    no_ext: "(sin extensión)",
+    nothing_found: "No se encontró nada",
+    search_results: "Resultados de búsqueda",
+    st_scanning: "Analizando",
+    st_done: "Listo",
+    st_cancelled: "Detenido",
+    st_idle: "Inactivo",
+    bg_stop_tip: "Detener los análisis en segundo plano",
+    method_walk: "Recorrido de carpetas",
+    method_demo: "Datos de demostración",
+    method_mft: "MFT",
+    method_mixed: "MFT + recorrido de carpetas",
+    method_pending: "Preparando",
+    method_tip_admin: "Leer la MFT (rápido) requiere permisos de administrador: “Reiniciar como administrador” en la configuración",
+    note_not_elevated: "sin elevación: no se puede leer la MFT, así que se recorrió la unidad",
+    note_no_drive_info: "no se pudo leer la información de la unidad, así que se recorrió la unidad",
+    note_folder_only: "la MFT solo se lee en unidades completas, así que se recorrió la carpeta",
+    focus: "Carpeta actual",
+    dlg_recycle_title: "¿Mover a la Papelera de reciclaje?",
+    dlg_delete_title: "¿Eliminar permanentemente?",
+    dlg_delete_warning: "Los archivos omitirán la Papelera de reciclaje. Esta acción no se puede deshacer.",
+    dlg_empty_title: "¿Vaciar la Papelera de reciclaje?",
+    dlg_empty_text: "Todos los elementos de la Papelera de reciclaje se eliminarán permanentemente.",
+    cancel: "Cancelar",
+    btn_recycle: "Mover a la Papelera de reciclaje",
+    btn_delete: "Eliminar permanentemente",
+    btn_empty: "Vaciar la Papelera de reciclaje",
+    total: "Total",
+    toast_copied: "Ruta copiada",
+    toast_not_recyclable: "No se puede mover a la Papelera de reciclaje (solo eliminar permanentemente)",
+    toast_script_skipped: "Omitido en modo de script",
+    toast_error: "Error",
+    toast_not_found: "Ruta no encontrada",
+    toast_recycled: "Movido a la Papelera de reciclaje",
+    toast_deleted: "Eliminado",
+    toast_busy: "Espera a que termine el análisis",
+    toast_item_changed: "El elemento cambió después de seleccionarlo (se volvió a analizar), así que no se eliminó nada. Inténtalo de nuevo",
+    toast_open_link_failed: "No se pudo abrir el enlace",
+    grp_video: "Vídeo",
+    grp_audio: "Audio",
+    grp_images: "Imágenes",
+    grp_archives: "Archivos comprimidos e imágenes",
+    grp_programs: "Programas",
+    grp_documents: "Documentos",
+    grp_code: "Código y datos",
+    grp_system: "Sistema",
+    grp_other: "Otros",
+    age_day: "hoy",
+    age_week: "semana",
+    age_month: "mes",
+    age_year: "año",
+    age_3y: "3 años",
+    age_10y: "10 años",
+    legend_unaccounted: "Sin contabilizar / reservado",
+    month_short: [
+        "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic",
+    ],
+};
+
+pub static DE: Strings = Strings {
+    app_name: "RingScan",
+    this_pc: "Dieser PC",
+    drives: "Laufwerke",
+    local_disk: "Lokaler Datenträger",
+    choose_folder: "Ordner auswählen…",
+    choose_folder_tip: "Beliebigen Ordner scannen",
+    recycle_bin: "Papierkorb",
+    empty_bin: "Leeren…",
+    installed_apps: "Installierte Apps",
+    installed_apps_tip: "Einstellungen › Apps › Installierte Apps öffnen",
+    unknown: "unbekannt",
+    scan_drive_tip: "Laufwerk scannen",
+    back_tip: "Zurück (Alt+←, Rücktaste)",
+    up_tip: "Eine Ebene höher (Alt+↑)",
+    rescan_tip: "Aktuellen Ordner erneut scannen (F5)",
+    cancel_scan_tip: "Scan stoppen",
+    search_hint: "Suchen",
+    search_tip: "Nach Name im aktuellen Ordner suchen (Strg+F)",
+    clear_search_tip: "Suche löschen (Esc)",
+    on_disk: "Belegt",
+    logical: "Logisch",
+    size_mode_tip: "Größe auf dem Datenträger (inkl. Komprimierung) oder logische Dateigröße",
+    colors_folders: "Ordner",
+    colors_types: "Typen",
+    colors_age: "Alter",
+    color_mode_tip: "Diagrammfarben",
+    settings: "Einstellungen",
+    language: "Sprache",
+    lang_auto: "Systemstandard",
+    theme: "Design",
+    theme_system: "Systemstandard",
+    theme_light: "Hell",
+    theme_dark: "Dunkel",
+    show_free: "Freien Speicher anzeigen",
+    max_depth: "Ringe",
+    rings_auto: "Auto",
+    rings_auto_tip: "So viele Ringe, wie mit Platz für Namen ins Fenster passen",
+    rings_fixed_tip: "„Auto“ ausschalten, um eine Anzahl zu wählen",
+    min_arc: "Kleinster Bogen",
+    explorer_menu: "Eintrag im Explorer-Kontextmenü",
+    explorer_menu_tip: "„In RingScan öffnen“ für Ordner und Laufwerke (nur aktueller Benutzer)",
+    run_as_admin: "Als Administrator neu starten",
+    run_as_admin_tip: "Der schnelle NTFS-Scan liest die MFT und benötigt Administratorrechte",
+    panel_toggle_tip: "Bereich anzeigen oder ausblenden",
+    scan_parent_tip: "Diesen Ordner scannen",
+    support: "Unterstützen",
+    support_menu: "RingScan unterstützen…",
+    support_title: "RingScan unterstützen",
+    support_text: "RingScan ist kostenlos und quelloffen. Wenn es dir geholfen hat, kannst du die Entwicklung unterstützen.",
+    support_jar: "Monobank-Spendenjar",
+    support_jar_sub: "Karte, Apple Pay, Google Pay – aus jedem Land",
+    support_usdt_warn: "Nur das TRON-Netzwerk (TRC-20)",
+    support_btc_warn: "Nur das Bitcoin-Netzwerk",
+    support_copy: "Adresse kopieren",
+    support_copied: "Adresse kopiert",
+    support_all: "Alle Möglichkeiten auf GitHub",
+    close: "Schließen",
+    free_space: "Freier Speicher",
+    unaccounted: "Nicht erfasst",
+    unaccounted_note: "Belegter Speicher, den der Scan nicht sehen konnte (System- oder unzugängliche Daten)",
+    reserved: "Von Windows reserviert",
+    reserved_note: "Speicher, den Windows in Reserve hält (für Updates und NTFS); darin liegen keine Dateien",
+    orphaned: "Verwaiste Dateien",
+    reparse_note: "Junction oder symbolischer Link: Inhalt nicht gezählt",
+    error_note: "Konnte nicht vollständig gelesen werden",
+    cloud_note: "Cloud-Datei (nur der lokale Teil wird gezählt)",
+    of_parent: "vom übergeordneten",
+    of_focus: "vom aktuellen",
+    modified: "Geändert",
+    click_up_tip: "Klicken, um eine Ebene höher zu gehen",
+    empty: "Leer",
+    nothing_scanned: "Links ein Laufwerk oder einen Ordner auswählen",
+    menu_zoom: "Vergrößern",
+    menu_open: "Öffnen",
+    menu_reveal: "Im Explorer anzeigen",
+    menu_copy_path: "Pfad kopieren",
+    menu_rescan: "Erneut scannen",
+    menu_recycle: "In den Papierkorb verschieben…",
+    menu_delete: "Endgültig löschen…",
+    menu_properties: "Eigenschaften",
+    tab_contents: "Inhalt",
+    tab_largest: "Größte Dateien",
+    tab_types: "Dateitypen",
+    col_name: "Name",
+    col_size: "Größe",
+    col_percent: "Anteil",
+    col_files: "Dateien",
+    col_modified: "Geändert",
+    no_files: "Hier sind keine Dateien",
+    computing: "Wird berechnet…",
+    no_ext: "(ohne Endung)",
+    nothing_found: "Nichts gefunden",
+    search_results: "Suchergebnisse",
+    st_scanning: "Scannen",
+    st_done: "Fertig",
+    st_cancelled: "Gestoppt",
+    st_idle: "Bereit",
+    bg_stop_tip: "Hintergrund-Scans stoppen",
+    method_walk: "Ordnerdurchlauf",
+    method_demo: "Demodaten",
+    method_mft: "MFT",
+    method_mixed: "MFT + Ordnerdurchlauf",
+    method_pending: "Wird vorbereitet",
+    method_tip_admin: "Das schnelle Lesen der MFT benötigt Administratorrechte: „Als Administrator neu starten“ in den Einstellungen",
+    note_not_elevated: "nicht als Administrator: Die MFT kann nicht gelesen werden, daher wurde das Laufwerk per Ordnerdurchlauf gelesen",
+    note_no_drive_info: "die Laufwerksinformationen konnten nicht gelesen werden, daher wurde das Laufwerk per Ordnerdurchlauf gelesen",
+    note_folder_only: "die MFT wird nur für ganze Laufwerke gelesen, daher wurde der Ordner per Ordnerdurchlauf gelesen",
+    focus: "Aktueller Ordner",
+    dlg_recycle_title: "In den Papierkorb verschieben?",
+    dlg_delete_title: "Endgültig löschen?",
+    dlg_delete_warning: "Die Dateien umgehen den Papierkorb. Das lässt sich nicht rückgängig machen.",
+    dlg_empty_title: "Papierkorb leeren?",
+    dlg_empty_text: "Alle Elemente im Papierkorb werden endgültig gelöscht.",
+    cancel: "Abbrechen",
+    btn_recycle: "In den Papierkorb verschieben",
+    btn_delete: "Endgültig löschen",
+    btn_empty: "Papierkorb leeren",
+    total: "Gesamt",
+    toast_copied: "Pfad kopiert",
+    toast_not_recyclable: "Kann nicht in den Papierkorb verschoben werden (nur endgültig löschen)",
+    toast_script_skipped: "Im Skriptmodus übersprungen",
+    toast_error: "Fehler",
+    toast_not_found: "Pfad nicht gefunden",
+    toast_recycled: "In den Papierkorb verschoben",
+    toast_deleted: "Gelöscht",
+    toast_busy: "Warten, bis der Scan abgeschlossen ist",
+    toast_item_changed: "Das Element hat sich nach der Auswahl geändert (es wurde erneut gescannt), daher wurde nichts gelöscht. Bitte erneut versuchen",
+    toast_open_link_failed: "Link konnte nicht geöffnet werden",
+    grp_video: "Video",
+    grp_audio: "Audio",
+    grp_images: "Bilder",
+    grp_archives: "Archive und Images",
+    grp_programs: "Programme",
+    grp_documents: "Dokumente",
+    grp_code: "Code und Daten",
+    grp_system: "System",
+    grp_other: "Sonstiges",
+    age_day: "heute",
+    age_week: "Woche",
+    age_month: "Monat",
+    age_year: "Jahr",
+    age_3y: "3 Jahre",
+    age_10y: "10 Jahre",
+    legend_unaccounted: "Nicht erfasst / reserviert",
+    month_short: [
+        "Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.",
+        "Dez.",
+    ],
+};
+
+pub static FR: Strings = Strings {
+    app_name: "RingScan",
+    this_pc: "Ce PC",
+    drives: "Lecteurs",
+    local_disk: "Disque local",
+    choose_folder: "Choisir un dossier…",
+    choose_folder_tip: "Analyser n’importe quel dossier",
+    recycle_bin: "Corbeille",
+    empty_bin: "Vider…",
+    installed_apps: "Applications installées",
+    installed_apps_tip: "Ouvrir Paramètres › Applications › Applications installées",
+    unknown: "inconnu",
+    scan_drive_tip: "Analyser le lecteur",
+    back_tip: "Retour (Alt+←, Retour arrière)",
+    up_tip: "Monter d’un niveau (Alt+↑)",
+    rescan_tip: "Réanalyser le dossier actuel (F5)",
+    cancel_scan_tip: "Arrêter l’analyse",
+    search_hint: "Rechercher",
+    search_tip: "Rechercher par nom dans le dossier actuel (Ctrl+F)",
+    clear_search_tip: "Effacer la recherche (Échap)",
+    on_disk: "Sur disque",
+    logical: "Logique",
+    size_mode_tip: "Taille sur le disque (compression comprise) ou taille logique des fichiers",
+    colors_folders: "Dossiers",
+    colors_types: "Types",
+    colors_age: "Âge",
+    color_mode_tip: "Couleurs du graphique",
+    settings: "Paramètres",
+    language: "Langue",
+    lang_auto: "Comme dans le système",
+    theme: "Thème",
+    theme_system: "Comme dans le système",
+    theme_light: "Clair",
+    theme_dark: "Sombre",
+    show_free: "Afficher l’espace libre",
+    max_depth: "Anneaux",
+    rings_auto: "Auto",
+    rings_auto_tip: "Autant d’anneaux que possible dans la fenêtre, avec la place pour les noms",
+    rings_fixed_tip: "Désactivez « Auto » pour choisir un nombre",
+    min_arc: "Plus petit arc",
+    explorer_menu: "Entrée du menu contextuel de l’Explorateur",
+    explorer_menu_tip: "« Ouvrir dans RingScan » pour les dossiers et les lecteurs (utilisateur actuel uniquement)",
+    run_as_admin: "Redémarrer en tant qu’administrateur",
+    run_as_admin_tip: "L’analyse NTFS rapide lit la MFT et nécessite des droits d’administrateur",
+    panel_toggle_tip: "Afficher ou masquer le panneau",
+    scan_parent_tip: "Analyser ce dossier",
+    support: "Soutenir",
+    support_menu: "Soutenir RingScan…",
+    support_title: "Soutenir RingScan",
+    support_text: "RingScan est gratuit et open source. S’il vous a aidé, vous pouvez soutenir son développement.",
+    support_jar: "Cagnotte Monobank",
+    support_jar_sub: "Carte, Apple Pay, Google Pay – depuis n’importe quel pays",
+    support_usdt_warn: "Réseau TRON (TRC-20) uniquement",
+    support_btc_warn: "Réseau Bitcoin uniquement",
+    support_copy: "Copier l’adresse",
+    support_copied: "Adresse copiée",
+    support_all: "Toutes les options sur GitHub",
+    close: "Fermer",
+    free_space: "Espace libre",
+    unaccounted: "Non comptabilisé",
+    unaccounted_note: "Espace utilisé que l’analyse n’a pas pu voir (données système ou inaccessibles)",
+    reserved: "Réservé par Windows",
+    reserved_note: "Espace que Windows garde en réserve (pour les mises à jour et NTFS) ; il ne contient aucun fichier",
+    orphaned: "Fichiers orphelins",
+    reparse_note: "Point de jonction ou lien symbolique : contenu non compté",
+    error_note: "Impossible de tout lire",
+    cloud_note: "Fichier cloud (seule la partie locale est comptée)",
+    of_parent: "du parent",
+    of_focus: "de l’actuel",
+    modified: "Modifié",
+    click_up_tip: "Cliquez pour remonter d’un niveau",
+    empty: "Vide",
+    nothing_scanned: "Choisissez un lecteur ou un dossier à gauche",
+    menu_zoom: "Zoomer",
+    menu_open: "Ouvrir",
+    menu_reveal: "Afficher dans l’Explorateur",
+    menu_copy_path: "Copier le chemin",
+    menu_rescan: "Réanalyser",
+    menu_recycle: "Déplacer vers la Corbeille…",
+    menu_delete: "Supprimer définitivement…",
+    menu_properties: "Propriétés",
+    tab_contents: "Contenu",
+    tab_largest: "Plus gros",
+    tab_types: "Types",
+    col_name: "Nom",
+    col_size: "Taille",
+    col_percent: "Part",
+    col_files: "Fichiers",
+    col_modified: "Modifié",
+    no_files: "Aucun fichier ici",
+    computing: "Calcul…",
+    no_ext: "(sans extension)",
+    nothing_found: "Rien trouvé",
+    search_results: "Résultats de recherche",
+    st_scanning: "Analyse",
+    st_done: "Terminé",
+    st_cancelled: "Arrêté",
+    st_idle: "Inactif",
+    bg_stop_tip: "Arrêter les analyses en arrière-plan",
+    method_walk: "Parcours de dossiers",
+    method_demo: "Données de démonstration",
+    method_mft: "MFT",
+    method_mixed: "MFT + parcours de dossiers",
+    method_pending: "Préparation",
+    method_tip_admin: "La lecture rapide de la MFT nécessite des droits d’administrateur : « Redémarrer en tant qu’administrateur » dans les paramètres",
+    note_not_elevated: "sans droits d’administrateur : impossible de lire la MFT, le lecteur a donc été parcouru dossier par dossier",
+    note_no_drive_info: "les informations du lecteur n’ont pas pu être lues, le lecteur a donc été parcouru dossier par dossier",
+    note_folder_only: "la MFT n’est lue que pour un lecteur entier, le dossier a donc été parcouru dossier par dossier",
+    focus: "Dossier actuel",
+    dlg_recycle_title: "Déplacer vers la Corbeille ?",
+    dlg_delete_title: "Supprimer définitivement ?",
+    dlg_delete_warning: "Les fichiers ne passeront pas par la Corbeille. Cette action est irréversible.",
+    dlg_empty_title: "Vider la Corbeille ?",
+    dlg_empty_text: "Tous les éléments de la Corbeille seront supprimés définitivement.",
+    cancel: "Annuler",
+    btn_recycle: "Déplacer vers la Corbeille",
+    btn_delete: "Supprimer définitivement",
+    btn_empty: "Vider la Corbeille",
+    total: "Total",
+    toast_copied: "Chemin copié",
+    toast_not_recyclable: "Impossible de déplacer vers la Corbeille (suppression définitive uniquement)",
+    toast_script_skipped: "Ignoré en mode script",
+    toast_error: "Erreur",
+    toast_not_found: "Chemin introuvable",
+    toast_recycled: "Déplacé vers la Corbeille",
+    toast_deleted: "Supprimé",
+    toast_busy: "Attendez la fin de l’analyse",
+    toast_item_changed: "L’élément a changé après sa sélection (il a été réanalysé), rien n’a donc été supprimé. Réessayez",
+    toast_open_link_failed: "Impossible d’ouvrir le lien",
+    grp_video: "Vidéo",
+    grp_audio: "Audio",
+    grp_images: "Images",
+    grp_archives: "Archives et images",
+    grp_programs: "Programmes",
+    grp_documents: "Documents",
+    grp_code: "Code et données",
+    grp_system: "Système",
+    grp_other: "Autre",
+    age_day: "aujourd’hui",
+    age_week: "semaine",
+    age_month: "mois",
+    age_year: "an",
+    age_3y: "3 ans",
+    age_10y: "10 ans",
+    legend_unaccounted: "Non comptabilisé / réservé",
+    month_short: [
+        "janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.",
+        "déc.",
+    ],
+};
+
 pub static EN: Strings = Strings {
     app_name: "RingScan",
     this_pc: "This PC",
@@ -531,12 +1136,26 @@ fn uk_plural(n: u64) -> usize {
     }
 }
 
+/// The noun forms the count helpers need, one set per language.
+struct NounForms {
+    uk: [&'static str; 3],
+    zh: &'static str,
+    es: [&'static str; 2],
+    de: [&'static str; 2],
+    fr: [&'static str; 2],
+    en: [&'static str; 2],
+}
+
 impl Tr {
     pub fn new(lang: Lang) -> Tr {
         Tr {
             lang,
             s: match lang {
                 Lang::Uk => &UK,
+                Lang::Zh => &ZH,
+                Lang::Es => &ES,
+                Lang::De => &DE,
+                Lang::Fr => &FR,
                 Lang::En => &EN,
             },
         }
@@ -556,46 +1175,100 @@ impl Tr {
     }
 
     /// "N noun" with the right plural form.
-    fn counted(&self, n: u64, uk: [&str; 3], en: [&str; 2]) -> String {
+    fn counted(&self, n: u64, forms: NounForms) -> String {
         let word = match self.lang {
-            Lang::Uk => uk[uk_plural(n)],
-            Lang::En => en[usize::from(n != 1)],
+            Lang::Uk => forms.uk[uk_plural(n)],
+            Lang::Zh => forms.zh,
+            Lang::Es => forms.es[usize::from(n != 1)],
+            Lang::De => forms.de[usize::from(n != 1)],
+            Lang::Fr => forms.fr[usize::from(n != 1)],
+            Lang::En => forms.en[usize::from(n != 1)],
         };
         format!("{} {}", self.count(n), word)
     }
 
     pub fn n_files(&self, n: u64) -> String {
-        self.counted(n, ["файл", "файли", "файлів"], ["file", "files"])
+        self.counted(
+            n,
+            NounForms {
+                uk: ["файл", "файли", "файлів"],
+                zh: "个文件",
+                es: ["archivo", "archivos"],
+                de: ["Datei", "Dateien"],
+                fr: ["fichier", "fichiers"],
+                en: ["file", "files"],
+            },
+        )
     }
 
     pub fn n_folders(&self, n: u64) -> String {
-        self.counted(n, ["папка", "папки", "папок"], ["folder", "folders"])
+        self.counted(
+            n,
+            NounForms {
+                uk: ["папка", "папки", "папок"],
+                zh: "个文件夹",
+                es: ["carpeta", "carpetas"],
+                de: ["Ordner", "Ordner"],
+                fr: ["dossier", "dossiers"],
+                en: ["folder", "folders"],
+            },
+        )
     }
 
     pub fn n_items(&self, n: u64) -> String {
-        self.counted(n, ["об'єкт", "об'єкти", "об'єктів"], ["item", "items"])
+        self.counted(
+            n,
+            NounForms {
+                uk: ["об'єкт", "об'єкти", "об'єктів"],
+                zh: "个项目",
+                es: ["elemento", "elementos"],
+                de: ["Element", "Elemente"],
+                fr: ["élément", "éléments"],
+                en: ["item", "items"],
+            },
+        )
     }
 
     /// Tooltip title of a Rest arc.
     pub fn n_smaller_items(&self, n: u64) -> String {
         self.counted(
             n,
-            [
-                "дрібніший елемент",
-                "дрібніші елементи",
-                "дрібніших елементів",
-            ],
-            ["smaller item", "smaller items"],
+            NounForms {
+                uk: [
+                    "дрібніший елемент",
+                    "дрібніші елементи",
+                    "дрібніших елементів",
+                ],
+                zh: "个较小项目",
+                es: ["elemento más pequeño", "elementos más pequeños"],
+                de: ["kleineres Element", "kleinere Elemente"],
+                fr: ["élément plus petit", "éléments plus petits"],
+                en: ["smaller item", "smaller items"],
+            },
         )
     }
 
     pub fn n_drives(&self, n: u64) -> String {
-        self.counted(n, ["диск", "диски", "дисків"], ["drive", "drives"])
+        self.counted(
+            n,
+            NounForms {
+                uk: ["диск", "диски", "дисків"],
+                zh: "个驱动器",
+                es: ["unidad", "unidades"],
+                de: ["Laufwerk", "Laufwerke"],
+                fr: ["lecteur", "lecteurs"],
+                en: ["drive", "drives"],
+            },
+        )
     }
 
     pub fn and_more(&self, n: u64) -> String {
         match self.lang {
             Lang::Uk => format!("…і ще {}", self.count(n)),
+            Lang::Zh => format!("…还有 {} 项", self.count(n)),
+            Lang::Es => format!("…y {} más", self.count(n)),
+            Lang::De => format!("…und {} weitere", self.count(n)),
+            Lang::Fr => format!("…et {} de plus", self.count(n)),
             Lang::En => format!("…and {} more", self.count(n)),
         }
     }
@@ -603,6 +1276,10 @@ impl Tr {
     pub fn free_of(&self, free: u64, total: u64) -> String {
         match self.lang {
             Lang::Uk => format!("{} вільно з {}", self.size(free), self.size(total)),
+            Lang::Zh => format!("{} 可用，共 {}", self.size(free), self.size(total)),
+            Lang::Es => format!("{} libres de {}", self.size(free), self.size(total)),
+            Lang::De => format!("{} frei von {}", self.size(free), self.size(total)),
+            Lang::Fr => format!("{} libres sur {}", self.size(free), self.size(total)),
             Lang::En => format!("{} free of {}", self.size(free), self.size(total)),
         }
     }
@@ -611,6 +1288,10 @@ impl Tr {
     pub fn free(&self, free: u64) -> String {
         match self.lang {
             Lang::Uk => format!("вільно {}", self.size(free)),
+            Lang::Zh => format!("可用 {}", self.size(free)),
+            Lang::Es => format!("{} libres", self.size(free)),
+            Lang::De => format!("{} frei", self.size(free)),
+            Lang::Fr => format!("{} libres", self.size(free)),
             Lang::En => format!("{} free", self.size(free)),
         }
     }
@@ -618,6 +1299,10 @@ impl Tr {
     pub fn used(&self, used: u64) -> String {
         match self.lang {
             Lang::Uk => format!("зайнято {}", self.size(used)),
+            Lang::Zh => format!("已用 {}", self.size(used)),
+            Lang::Es => format!("{} usados", self.size(used)),
+            Lang::De => format!("{} belegt", self.size(used)),
+            Lang::Fr => format!("{} utilisés", self.size(used)),
             Lang::En => format!("{} used", self.size(used)),
         }
     }
@@ -625,6 +1310,10 @@ impl Tr {
     pub fn files_per_sec(&self, rate: u64) -> String {
         match self.lang {
             Lang::Uk => format!("{} файлів/с", self.count(rate)),
+            Lang::Zh => format!("{} 个文件/秒", self.count(rate)),
+            Lang::Es => format!("{} archivos/s", self.count(rate)),
+            Lang::De => format!("{} Dateien/s", self.count(rate)),
+            Lang::Fr => format!("{} fichiers/s", self.count(rate)),
             Lang::En => format!("{} files/s", self.count(rate)),
         }
     }
@@ -644,20 +1333,42 @@ impl Tr {
     pub fn n_background(&self, n: u64) -> String {
         self.counted(
             n,
-            ["сканування у фоні", "сканування у фоні", "сканувань у фоні"],
-            ["scan in the background", "scans in the background"],
+            NounForms {
+                uk: ["сканування у фоні", "сканування у фоні", "сканувань у фоні"],
+                zh: "个后台扫描",
+                es: ["análisis en segundo plano", "análisis en segundo plano"],
+                de: ["Scan im Hintergrund", "Scans im Hintergrund"],
+                fr: ["analyse en arrière-plan", "analyses en arrière-plan"],
+                en: ["scan in the background", "scans in the background"],
+            },
         )
     }
 
     pub fn n_errors(&self, n: u64) -> String {
-        self.counted(n, ["помилка", "помилки", "помилок"], ["error", "errors"])
+        self.counted(
+            n,
+            NounForms {
+                uk: ["помилка", "помилки", "помилок"],
+                zh: "个错误",
+                es: ["error", "errores"],
+                de: ["Fehler", "Fehler"],
+                fr: ["erreur", "erreurs"],
+                en: ["error", "errors"],
+            },
+        )
     }
 
     pub fn threads(&self, n: usize) -> String {
         self.counted(
             n as u64,
-            ["потік", "потоки", "потоків"],
-            ["thread", "threads"],
+            NounForms {
+                uk: ["потік", "потоки", "потоків"],
+                zh: "个线程",
+                es: ["hilo", "hilos"],
+                de: ["Thread", "Threads"],
+                fr: ["thread", "threads"],
+                en: ["thread", "threads"],
+            },
         )
     }
 
@@ -685,6 +1396,42 @@ impl Tr {
                         "{letter}: має невідому файлову систему, тому диск прочитано обходом папок"
                     )
                 }
+                (Lang::Zh, false) => {
+                    format!("{letter}：文件系统为 {fs}，而非 NTFS，因此已改为遍历文件夹扫描磁盘")
+                }
+                (Lang::Zh, true) => {
+                    format!("{letter}：文件系统未知，因此已改为遍历文件夹扫描磁盘")
+                }
+                (Lang::Es, false) => {
+                    format!(
+                        "{letter}: usa el sistema de archivos {fs}, no NTFS, así que se recorrió la unidad"
+                    )
+                }
+                (Lang::Es, true) => {
+                    format!(
+                        "{letter}: tiene un sistema de archivos desconocido, así que se recorrió la unidad"
+                    )
+                }
+                (Lang::De, false) => {
+                    format!(
+                        "{letter}: verwendet das Dateisystem {fs}, nicht NTFS, daher wurde das Laufwerk per Ordnerdurchlauf gelesen"
+                    )
+                }
+                (Lang::De, true) => {
+                    format!(
+                        "{letter}: hat ein unbekanntes Dateisystem, daher wurde das Laufwerk per Ordnerdurchlauf gelesen"
+                    )
+                }
+                (Lang::Fr, false) => {
+                    format!(
+                        "{letter} : utilise le système de fichiers {fs}, pas NTFS, le disque a donc été parcouru"
+                    )
+                }
+                (Lang::Fr, true) => {
+                    format!(
+                        "{letter} : possède un système de fichiers inconnu, le disque a donc été parcouru"
+                    )
+                }
                 (Lang::En, false) => {
                     format!("{letter}: is {fs}, not NTFS, so the drive was walked")
                 }
@@ -697,6 +1444,20 @@ impl Tr {
                 Lang::Uk => {
                     format!("не вдалося прочитати MFT ({e}), тому диск прочитано обходом папок")
                 }
+                Lang::Zh => {
+                    format!("无法读取 MFT（{e}），因此已改为遍历文件夹扫描磁盘")
+                }
+                Lang::Es => {
+                    format!("no se pudo leer la MFT ({e}), así que se recorrió la unidad")
+                }
+                Lang::De => {
+                    format!(
+                        "die MFT konnte nicht gelesen werden ({e}), daher wurde das Laufwerk per Ordnerdurchlauf gelesen"
+                    )
+                }
+                Lang::Fr => {
+                    format!("impossible de lire la MFT ({e}), le disque a donc été parcouru")
+                }
                 Lang::En => format!("the MFT could not be read ({e}), so the drive was walked"),
             },
         }
@@ -708,6 +1469,10 @@ impl Tr {
         let s = self.s.toast_open_link_failed;
         match (code, self.lang) {
             (Some(c), Lang::Uk) => format!("{s} (код {c})"),
+            (Some(c), Lang::Zh) => format!("{s}（代码 {c}）"),
+            (Some(c), Lang::Es) => format!("{s} (código {c})"),
+            (Some(c), Lang::De) => format!("{s} (Code {c})"),
+            (Some(c), Lang::Fr) => format!("{s} (code {c})"),
             (Some(c), Lang::En) => format!("{s} (code {c})"),
             (None, _) => s.to_string(),
         }
@@ -718,8 +1483,10 @@ impl Tr {
     pub fn degrees(&self, v: f64) -> String {
         let number = format!("{v:.2}");
         match self.lang {
-            Lang::Uk => format!("{}°", number.replace('.', ",")),
-            Lang::En => format!("{number}°"),
+            Lang::Uk | Lang::Es | Lang::De | Lang::Fr => {
+                format!("{}°", number.replace('.', ","))
+            }
+            Lang::En | Lang::Zh => format!("{number}°"),
         }
     }
 
@@ -730,9 +1497,10 @@ impl Tr {
         t.parse().ok().filter(|v: &f64| v.is_finite())
     }
 
-    /// "12 бер. 2024" / "Mar 12, 2024" for a *local* wall-clock time in
-    /// seconds since 1970 (`platform::local_time` of a unix time), so the
-    /// day is the one Explorer shows.
+    /// "12 бер. 2024" / "15 nov. 2026" / "15. Nov. 2026" /
+    /// "2026年11月15日" / "Mar 12, 2024" for a *local* wall-clock time in
+    /// seconds since 1970 (`platform::local_time` of a unix time), so the day
+    /// is the one Explorer shows.
     pub fn date(&self, local: i64) -> String {
         if local <= 0 {
             return "—".into();
@@ -740,7 +1508,9 @@ impl Tr {
         let (y, m, d) = civil_from_days(local.div_euclid(86_400));
         let mon = self.s.month_short[(m - 1) as usize];
         match self.lang {
-            Lang::Uk => format!("{d} {mon} {y}"),
+            Lang::Uk | Lang::Es | Lang::Fr => format!("{d} {mon} {y}"),
+            Lang::Zh => format!("{y}年{mon}{d}日"),
+            Lang::De => format!("{d}. {mon} {y}"),
             Lang::En => format!("{mon} {d}, {y}"),
         }
     }
@@ -753,8 +1523,9 @@ impl Tr {
         }
         let (y, m, d) = civil_from_days(local.div_euclid(86_400));
         match self.lang {
-            Lang::Uk => format!("{d:02}.{m:02}.{y}"),
-            Lang::En => format!("{y}-{m:02}-{d:02}"),
+            Lang::Uk | Lang::De => format!("{d:02}.{m:02}.{y}"),
+            Lang::Es | Lang::Fr => format!("{d:02}/{m:02}/{y}"),
+            Lang::En | Lang::Zh => format!("{y}-{m:02}-{d:02}"),
         }
     }
 
@@ -808,12 +1579,23 @@ mod tests {
             UnitNote::FolderOnly,
         ];
         let (uk, en) = (Tr::new(Lang::Uk), Tr::new(Lang::En));
+        let new = [
+            Tr::new(Lang::Zh),
+            Tr::new(Lang::Es),
+            Tr::new(Lang::De),
+            Tr::new(Lang::Fr),
+        ];
         for n in &notes {
             let english = n.to_string();
-            let u = uk.unit_note(n);
-            assert!(u.chars().any(|c| ('а'..='я').contains(&c)), "{u}");
-            assert!(!u.contains("walked") && !u.contains("not NTFS"), "{u}");
-            assert_ne!(u, english);
+            {
+                let u = uk.unit_note(n);
+                assert!(u.chars().any(|c| ('а'..='я').contains(&c)), "{u}");
+                assert!(!u.contains("walked") && !u.contains("not NTFS"), "{u}");
+                assert_ne!(u, english);
+            }
+            for t in new {
+                assert_ne!(t.unit_note(n), english);
+            }
             assert!(en.unit_note(n).is_ascii() || matches!(n, UnitNote::MftFailed(_)));
         }
         assert!(uk.unit_note(&notes[1]).starts_with("G: "));
@@ -821,6 +1603,22 @@ mod tests {
         assert_eq!(
             uk.open_link_failed(Some(31)),
             "Не вдалося відкрити посилання (код 31)"
+        );
+        assert_eq!(
+            Tr::new(Lang::Zh).open_link_failed(Some(31)),
+            "无法打开链接（代码 31）"
+        );
+        assert_eq!(
+            Tr::new(Lang::Es).open_link_failed(Some(31)),
+            "No se pudo abrir el enlace (código 31)"
+        );
+        assert_eq!(
+            Tr::new(Lang::De).open_link_failed(Some(31)),
+            "Link konnte nicht geöffnet werden (Code 31)"
+        );
+        assert_eq!(
+            Tr::new(Lang::Fr).open_link_failed(Some(31)),
+            "Impossible d’ouvrir le lien (code 31)"
         );
         assert_eq!(en.open_link_failed(None), "Could not open the link");
     }
@@ -839,6 +1637,26 @@ mod tests {
         assert_eq!(t.n_background(2), "2 сканування у фоні");
         assert_eq!(t.n_background(5), "5 сканувань у фоні");
         assert_eq!(e.n_background(1), "1 scan in the background");
+        let zh = Tr::new(Lang::Zh);
+        assert_eq!(zh.n_files(1), "1 个文件");
+        assert_eq!(zh.n_files(3), "3 个文件");
+        assert_eq!(zh.n_folders(2), "2 个文件夹");
+        assert_eq!(zh.n_background(2), "2 个后台扫描");
+        let es = Tr::new(Lang::Es);
+        assert_eq!(es.n_files(1), "1 archivo");
+        assert_eq!(es.n_files(2), "2 archivos");
+        assert_eq!(es.n_folders(2), "2 carpetas");
+        assert_eq!(es.n_background(2), "2 análisis en segundo plano");
+        let de = Tr::new(Lang::De);
+        assert_eq!(de.n_files(1), "1 Datei");
+        assert_eq!(de.n_files(2), "2 Dateien");
+        assert_eq!(de.n_folders(2), "2 Ordner");
+        assert_eq!(de.n_background(2), "2 Scans im Hintergrund");
+        let fr = Tr::new(Lang::Fr);
+        assert_eq!(fr.n_files(1), "1 fichier");
+        assert_eq!(fr.n_files(2), "2 fichiers");
+        assert_eq!(fr.n_folders(2), "2 dossiers");
+        assert_eq!(fr.n_background(2), "2 analyses en arrière-plan");
     }
 
     /// Every count helper groups thousands, in every plural form (the
@@ -907,9 +1725,47 @@ mod tests {
     }
 
     #[test]
+    fn new_language_counts_group_thousands() {
+        let (zh, es, de, fr) = (
+            Tr::new(Lang::Zh),
+            Tr::new(Lang::Es),
+            Tr::new(Lang::De),
+            Tr::new(Lang::Fr),
+        );
+        assert_eq!(zh.n_files(1_234_567), "1,234,567 个文件");
+        assert_eq!(zh.n_folders(1_000_001), "1,000,001 个文件夹");
+        assert_eq!(zh.files_per_sec(1_234_567), "1,234,567 个文件/秒");
+        assert_eq!(zh.and_more(1_234_567), "…还有 1,234,567 项");
+        assert_eq!(es.n_files(1_234_567), "1.234.567 archivos");
+        assert_eq!(es.n_folders(316_454), "316.454 carpetas");
+        assert_eq!(es.files_per_sec(1_234_567), "1.234.567 archivos/s");
+        assert_eq!(es.and_more(1_234_567), "…y 1.234.567 más");
+        assert_eq!(de.n_files(1_234_567), "1.234.567 Dateien");
+        assert_eq!(de.n_folders(316_454), "316.454 Ordner");
+        assert_eq!(de.files_per_sec(1_234_567), "1.234.567 Dateien/s");
+        assert_eq!(de.and_more(1_234_567), "…und 1.234.567 weitere");
+        assert_eq!(fr.n_files(1_234_567), "1\u{A0}234\u{A0}567 fichiers");
+        assert_eq!(fr.n_folders(316_454), "316\u{A0}454 dossiers");
+        assert_eq!(
+            fr.files_per_sec(1_234_567),
+            "1\u{A0}234\u{A0}567 fichiers/s"
+        );
+        assert_eq!(fr.and_more(1_234_567), "…et 1\u{A0}234\u{A0}567 de plus");
+        for t in [zh, es, de, fr] {
+            for text in [t.n_background(1_234_567), t.files_per_sec(1_234_567)] {
+                assert!(!text.contains('\u{202F}'), "{text:?}");
+            }
+        }
+    }
+
+    #[test]
     fn free_text() {
         let gb = 1u64 << 30;
         assert_eq!(Tr::new(Lang::Uk).free(1178 * gb), "вільно 1,15 ТБ");
+        assert_eq!(Tr::new(Lang::Zh).free(1178 * gb), "可用 1.15 TB");
+        assert_eq!(Tr::new(Lang::Es).free(1178 * gb), "1,15 TB libres");
+        assert_eq!(Tr::new(Lang::De).free(1178 * gb), "1,15 TB frei");
+        assert_eq!(Tr::new(Lang::Fr).free(1178 * gb), "1,15 To libres");
         assert_eq!(Tr::new(Lang::En).free(1178 * gb), "1.15 TB free");
     }
 
@@ -920,6 +1776,10 @@ mod tests {
         assert_eq!(civil_from_days(20_771), (2026, 11, 14));
         let t = Tr::new(Lang::Uk);
         assert_eq!(t.short_date(1_767_225_600), "01.01.2026");
+        assert_eq!(Tr::new(Lang::Zh).short_date(1_767_225_600), "2026-01-01");
+        assert_eq!(Tr::new(Lang::Es).short_date(1_767_225_600), "01/01/2026");
+        assert_eq!(Tr::new(Lang::De).short_date(1_767_225_600), "01.01.2026");
+        assert_eq!(Tr::new(Lang::Fr).short_date(1_767_225_600), "01/01/2026");
     }
 
     #[test]
@@ -930,16 +1790,34 @@ mod tests {
         let utc = 1_794_695_400;
         let kyiv = utc + 7_200;
         let (uk, en) = (Tr::new(Lang::Uk), Tr::new(Lang::En));
+        let (zh, es, de, fr) = (
+            Tr::new(Lang::Zh),
+            Tr::new(Lang::Es),
+            Tr::new(Lang::De),
+            Tr::new(Lang::Fr),
+        );
         assert_eq!(uk.short_date(utc), "14.11.2026");
         assert_eq!(uk.short_date(kyiv), "15.11.2026");
         assert_eq!(en.short_date(kyiv), "2026-11-15");
         assert_eq!(uk.date(kyiv), format!("15 {} 2026", UK.month_short[10]));
+        assert_eq!(zh.short_date(kyiv), "2026-11-15");
+        assert_eq!(zh.date(kyiv), "2026年11月15日");
+        assert_eq!(es.short_date(kyiv), "15/11/2026");
+        assert_eq!(es.date(kyiv), "15 nov 2026");
+        assert_eq!(de.short_date(kyiv), "15.11.2026");
+        assert_eq!(de.date(kyiv), "15. Nov. 2026");
+        assert_eq!(fr.short_date(kyiv), "15/11/2026");
+        assert_eq!(fr.date(kyiv), "15 nov. 2026");
         assert_eq!(en.date(kyiv), "Nov 15, 2026");
     }
 
     #[test]
     fn degrees_use_the_decimal_separator() {
         assert_eq!(Tr::new(Lang::Uk).degrees(0.3), "0,30°");
+        assert_eq!(Tr::new(Lang::Zh).degrees(0.3), "0.30°");
+        assert_eq!(Tr::new(Lang::Es).degrees(0.3), "0,30°");
+        assert_eq!(Tr::new(Lang::De).degrees(0.3), "0,30°");
+        assert_eq!(Tr::new(Lang::Fr).degrees(0.3), "0,30°");
         assert_eq!(Tr::new(Lang::En).degrees(0.3), "0.30°");
         assert_eq!(Tr::new(Lang::Uk).degrees(3.0), "3,00°");
         for text in ["0,3", "0.3", "0,3°", " 0.30 ° "] {

@@ -433,6 +433,9 @@ pub struct ToolbarOut {
     pub actions: Vec<Action>,
     pub search_changed: bool,
     pub search_has_focus: bool,
+    /// Screen rects of the "settings" button, "search" box and "address"
+    /// bar, and of the languages ("lang-es") while the settings are open.
+    pub probes: Vec<(&'static str, Rect)>,
 }
 
 pub fn toolbar(ui: &mut Ui, inp: &ToolbarIn, search: &mut String, st: &mut Settings) -> ToolbarOut {
@@ -442,6 +445,7 @@ pub fn toolbar(ui: &mut Ui, inp: &ToolbarIn, search: &mut String, st: &mut Setti
         actions: Vec::new(),
         search_changed: false,
         search_has_focus: false,
+        probes: Vec::new(),
     };
     ui.horizontal_centered(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
@@ -500,13 +504,18 @@ pub fn toolbar(ui: &mut Ui, inp: &ToolbarIn, search: &mut String, st: &mut Setti
             }
             ui.add_space(4.0);
             // Search box.
-            let w = (ui.available_width() * 0.35).clamp(140.0, 240.0);
+            // Narrow windows: it gives way so the address bar stays usable.
+            let room = ui.available_width();
+            let w = (room * 0.35)
+                .clamp(140.0, 240.0)
+                .min((room - 56.0).max(90.0));
             let edit = egui::TextEdit::singleline(search)
                 .hint_text(RichText::new(s.search_hint).color(pal.text_faint))
                 .desired_width(w - 30.0)
                 .margin(vec2(30.0, 6.0))
                 .id(egui::Id::unique("search-box"));
             let resp = ui.add(edit).on_hover_text(s.search_tip);
+            out.probes.push(("search", resp.rect));
             ui.painter().text(
                 resp.rect.left_center() + vec2(15.0, 0.0),
                 Align2::CENTER_CENTER,
@@ -555,6 +564,7 @@ pub fn toolbar(ui: &mut Ui, inp: &ToolbarIn, search: &mut String, st: &mut Setti
                 pos2(rest.left(), rest.center().y - 15.0),
                 pos2(rest.right(), rest.center().y + 15.0),
             );
+            out.probes.push(("address", bar));
             ui.painter().rect(
                 bar,
                 4.0,
@@ -708,6 +718,7 @@ fn settings_menu(ui: &mut Ui, inp: &ToolbarIn, st: &mut Settings, out: &mut Tool
         .frame_when_inactive(false)
         .min_size(vec2(34.0, 30.0));
     let resp = ui.add(button).on_hover_text(s.settings);
+    out.probes.push(("settings", resp.rect));
     egui::Popup::menu(&resp)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
         .show(|ui| {
@@ -719,11 +730,31 @@ fn settings_menu(ui: &mut Ui, inp: &ToolbarIn, st: &mut Settings, out: &mut Tool
                 ui.label(RichText::new(label).color(pal.text_dim).size(12.5));
             };
             row(ui, s.language);
-            ui.horizontal(|ui| {
-                ui.selectable_value(&mut st.language, LangPref::Auto, s.lang_auto);
-                ui.selectable_value(&mut st.language, LangPref::Uk, "Українська");
-                ui.selectable_value(&mut st.language, LangPref::En, "English");
-            });
+            // Each language by its own name, so it can be found from any UI
+            // language; "Auto" follows the Windows display language. Plain
+            // buttons: a combo box is a popup of its own, and opening it
+            // closes this menu.
+            let rows: [&[(LangPref, &str, &'static str)]; 2] = [
+                &[
+                    (LangPref::Auto, s.lang_auto, "lang-auto"),
+                    (LangPref::Uk, "Українська", "lang-uk"),
+                    (LangPref::En, "English", "lang-en"),
+                ],
+                &[
+                    (LangPref::Es, "Español", "lang-es"),
+                    (LangPref::De, "Deutsch", "lang-de"),
+                    (LangPref::Fr, "Français", "lang-fr"),
+                    (LangPref::Zh, "简体中文", "lang-zh"),
+                ],
+            ];
+            for row in rows {
+                ui.horizontal(|ui| {
+                    for &(pref, name, probe) in row {
+                        let resp = ui.selectable_value(&mut st.language, pref, name);
+                        out.probes.push((probe, resp.rect));
+                    }
+                });
+            }
             ui.add_space(4.0);
             row(ui, s.theme);
             ui.horizontal(|ui| {

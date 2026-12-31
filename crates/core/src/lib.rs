@@ -15,7 +15,7 @@
 //!   short write lock so the UI can lay out the tree while it grows.
 //! * [`layout`] — sunburst arcs for a focus node (`compute`) and hit testing.
 //! * [`stats`]  — extension breakdown, largest files, name search.
-//! * [`format`](mod@format) — human-readable sizes, counts and percentages (uk / en).
+//! * [`format`](mod@format) — human-readable sizes, counts and percentages (uk / ru / zh / es / de / fr / en).
 //! * [`synth`]  — deterministic synthetic trees for tests, benchmarks and
 //!   UI demos (no disk access).
 //!
@@ -92,6 +92,14 @@ pub enum SizeMode {
 pub enum Lang {
     /// Ukrainian: decimal comma, "Б, КБ, МБ, ГБ, ТБ".
     Uk,
+    /// Chinese (Simplified): decimal point, "字节, KB, MB, GB, TB".
+    Zh,
+    /// Spanish: decimal comma, "B, KB, MB, GB, TB".
+    Es,
+    /// German: decimal comma, "B, KB, MB, GB, TB".
+    De,
+    /// French: decimal comma, "o, Ko, Mo, Go, To".
+    Fr,
     /// English: decimal point, "B, KB, MB, GB, TB".
     En,
 }

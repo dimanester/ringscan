@@ -15,6 +15,7 @@ path = "src/main.rs"
 
 [dependencies]
 eframe = { version = "0.37.0", features = ["accesskit", "clipboard", "default_fonts", "links", "persistence", "system_fonts", "wgpu_no_default_features"], default-features = false }
+egui_system_font_provider = "0.37.0"
 png = "0.18.1"
 qrcodegen = "1.8.0"
 ringscan-core = { version = "0.1.0", path = "../core" }

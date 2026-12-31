@@ -1,32 +1,41 @@
-//! Human-readable sizes, counts and percentages in Ukrainian and English.
+//! Human-readable sizes, counts and percentages in Ukrainian, English,
+//! Spanish, German, French and Chinese.
 //!
 //! * [`size`]: binary units (1 KB = 1024 B) with three significant digits:
 //!   `1.23 GB`, `12.3 GB`, `123 GB`. Below 1000 bytes the exact number of
 //!   bytes is shown; a value that would round to 1000 or more in its unit is
 //!   shown in the next unit instead (`1000 B` -> `0.98 KB`), so at most three
 //!   digits are ever printed. Units go up to EB (u64 max = 16 EB).
-//!   Ukrainian uses a decimal comma and `Б, КБ, МБ, ГБ, ТБ, ПБ, ЕБ`; English
-//!   a decimal point and `B, KB, MB, GB, TB, PB, EB`. The number and the unit
-//!   are separated by a plain space.
+//!   Ukrainian uses a decimal comma and `Б, КБ, МБ, ГБ, ТБ, ПБ, ЕБ`;
+//!   French a decimal comma and `o, Ko, Mo, Go, To, Po, Eo`; Chinese a decimal
+//!   point and `字节, KB, MB, GB, TB, PB, EB`; Spanish, German and English a
+//!   decimal comma (Spanish, German) or point (English) and
+//!   `B, KB, MB, GB, TB, PB, EB`. The number and the unit are separated by a
+//!   plain space.
 //! * [`count`]: thousands grouped from four digits on, with a no-break
-//!   space U+00A0 in Ukrainian (`1 234 567`, as Windows groups for uk-UA)
-//!   and a comma in English (`1,234,567`). Not the narrow no-break space
-//!   U+202F: in Segoe UI Variable it is no wider than the side bearings of
-//!   a "1" or a "7", so `1 137 193` read as `1137193`.
-//! * [`percent`]: takes a *ratio* (0.123 = 12.3 %), one decimal; Ukrainian
-//!   `12,3 %` (plain space before the sign), English `12.3%`. Positive values
-//!   under 0.05 % print as `<0.1%` / `<0,1 %`; NaN and infinities as 0.
+//!   space U+00A0 in Ukrainian and French (`1 234 567`, as Windows groups
+//!   for uk-UA and fr-FR), a dot in Spanish and German
+//!   (`1.234.567`) and a comma in English and Chinese (`1,234,567`). Not the
+//!   narrow no-break space U+202F: in Segoe UI Variable it is no wider than the
+//!   side bearings of a "1" or a "7", so `1 137 193` read as `1137193`.
+//! * [`percent`]: takes a *ratio* (0.123 = 12.3 %), one decimal; Ukrainian,
+//!   Spanish, German and French `12,3 %` (plain space before the sign), English and Chinese `12.3%`. Positive values under 0.05 % print as
+//!   `<0.1%` / `<0,1 %`; NaN and infinities as 0.
 
 use crate::Lang;
 
 const UNITS_EN: [&str; 7] = ["B", "KB", "MB", "GB", "TB", "PB", "EB"];
 const UNITS_UK: [&str; 7] = ["Б", "КБ", "МБ", "ГБ", "ТБ", "ПБ", "ЕБ"];
+const UNITS_ZH: [&str; 7] = ["字节", "KB", "MB", "GB", "TB", "PB", "EB"];
+const UNITS_FR: [&str; 7] = ["o", "Ko", "Mo", "Go", "To", "Po", "Eo"];
 
 /// Formats a byte count, e.g. `1.23 GB` / `1,23 ГБ`.
 pub fn size(bytes: u64, lang: Lang) -> String {
     let units = match lang {
-        Lang::En => &UNITS_EN,
+        Lang::En | Lang::Es | Lang::De => &UNITS_EN,
         Lang::Uk => &UNITS_UK,
+        Lang::Zh => &UNITS_ZH,
+        Lang::Fr => &UNITS_FR,
     };
     if bytes < 1000 {
         return format!("{bytes} {}", units[0]);
@@ -52,8 +61,10 @@ pub fn size(bytes: u64, lang: Lang) -> String {
 /// Formats an integer with grouped thousands, e.g. `1,234` / `1 234`.
 pub fn count(n: u64, lang: Lang) -> String {
     let sep = match lang {
-        Lang::En => ",",
+        Lang::En | Lang::Zh => ",",
+        Lang::Es | Lang::De => ".",
         Lang::Uk => "\u{A0}",
+        Lang::Fr => "\u{A0}",
     };
     let digits = n.to_string();
     let mut out = String::with_capacity(digits.len() + digits.len() / 3 * sep.len());
@@ -79,15 +90,15 @@ pub fn percent(ratio: f64, lang: Lang) -> String {
         format!("{p:.1}")
     };
     match lang {
-        Lang::En => format!("{number}%"),
-        Lang::Uk => format!("{} %", localize_decimal(number, lang)),
+        Lang::En | Lang::Zh => format!("{number}%"),
+        _ => format!("{} %", localize_decimal(number, lang)),
     }
 }
 
 fn localize_decimal(number: String, lang: Lang) -> String {
     match lang {
-        Lang::En => number,
-        Lang::Uk => number.replace('.', ","),
+        Lang::En | Lang::Zh => number,
+        _ => number.replace('.', ","),
     }
 }
 
@@ -142,6 +153,34 @@ mod tests {
     }
 
     #[test]
+    fn sizes_zh() {
+        assert_eq!(size(0, Lang::Zh), "0 字节");
+        assert_eq!(size(512, Lang::Zh), "512 字节");
+        assert_eq!(size(1536, Lang::Zh), "1.50 KB");
+        assert_eq!(size(1_320_702_444, Lang::Zh), "1.23 GB");
+        assert_eq!(size(12 * MB + MB / 3, Lang::Zh), "12.3 MB");
+        assert_eq!(size(300 * GB, Lang::Zh), "300 GB");
+        assert_eq!(size(3 * TB, Lang::Zh), "3.00 TB");
+    }
+
+    #[test]
+    fn sizes_es_de_fr() {
+        assert_eq!(size(0, Lang::Es), "0 B");
+        assert_eq!(size(1536, Lang::Es), "1,50 KB");
+        assert_eq!(size(1_320_702_444, Lang::Es), "1,23 GB");
+        assert_eq!(size(3 * TB, Lang::Es), "3,00 TB");
+        assert_eq!(size(0, Lang::De), "0 B");
+        assert_eq!(size(1536, Lang::De), "1,50 KB");
+        assert_eq!(size(1_320_702_444, Lang::De), "1,23 GB");
+        assert_eq!(size(3 * TB, Lang::De), "3,00 TB");
+        assert_eq!(size(0, Lang::Fr), "0 o");
+        assert_eq!(size(512, Lang::Fr), "512 o");
+        assert_eq!(size(1536, Lang::Fr), "1,50 Ko");
+        assert_eq!(size(1_320_702_444, Lang::Fr), "1,23 Go");
+        assert_eq!(size(3 * TB, Lang::Fr), "3,00 To");
+    }
+
+    #[test]
     fn never_more_than_three_digits() {
         let mut b = 1u64;
         while b < u64::MAX / 3 {
@@ -162,6 +201,10 @@ mod tests {
         assert_eq!(count(1_234_567, Lang::En), "1,234,567");
         assert_eq!(count(1_234_567, Lang::Uk), "1\u{A0}234\u{A0}567");
         assert_eq!(count(12_345, Lang::Uk), "12\u{A0}345");
+        assert_eq!(count(1_234_567, Lang::Zh), "1,234,567");
+        assert_eq!(count(1_234_567, Lang::Es), "1.234.567");
+        assert_eq!(count(1_234_567, Lang::De), "1.234.567");
+        assert_eq!(count(1_234_567, Lang::Fr), "1\u{A0}234\u{A0}567");
         assert_eq!(count(100_000, Lang::En), "100,000");
         assert_eq!(count(u64::MAX, Lang::En), "18,446,744,073,709,551,615");
     }
@@ -170,10 +213,18 @@ mod tests {
     fn percents() {
         assert_eq!(percent(0.123, Lang::En), "12.3%");
         assert_eq!(percent(0.123, Lang::Uk), "12,3 %");
+        assert_eq!(percent(0.123, Lang::Zh), "12.3%");
+        assert_eq!(percent(0.123, Lang::Es), "12,3 %");
+        assert_eq!(percent(0.123, Lang::De), "12,3 %");
+        assert_eq!(percent(0.123, Lang::Fr), "12,3 %");
         assert_eq!(percent(0.0, Lang::En), "0.0%");
         assert_eq!(percent(1.0, Lang::Uk), "100,0 %");
         assert_eq!(percent(0.0004, Lang::En), "<0.1%");
         assert_eq!(percent(0.0004, Lang::Uk), "<0,1 %");
+        assert_eq!(percent(0.0004, Lang::Zh), "<0.1%");
+        assert_eq!(percent(0.0004, Lang::Es), "<0,1 %");
+        assert_eq!(percent(0.0004, Lang::De), "<0,1 %");
+        assert_eq!(percent(0.0004, Lang::Fr), "<0,1 %");
         assert_eq!(percent(0.0006, Lang::En), "0.1%");
         assert_eq!(percent(f64::NAN, Lang::En), "0.0%");
         assert_eq!(percent(f64::INFINITY, Lang::Uk), "0,0 %");

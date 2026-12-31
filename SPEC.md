@@ -34,7 +34,8 @@ visualizer for Windows built around a sunburst chart (concentric rings, outer
 ring = deeper directory level, arc angle proportional to size).
 
 Goals: single portable `.exe`, no installer, no runtime dependencies, fast
-enough to feel instant on a 2 TB NVMe drive, Ukrainian + English UI.
+enough to feel instant on a 2 TB NVMe drive, Ukrainian + English UI
+(Spanish, German, French and Simplified Chinese since 0.1.2).
 
 ## Feature set
 
@@ -223,7 +224,7 @@ pub struct DriveInfo { letter: char, label: String, fs: String, kind: DriveKind,
                        total: u64, free: u64, cluster: u32, disk_number: Option<u32> }
 pub fn drives() -> Vec<DriveInfo>;
 pub fn is_elevated() -> bool;  pub fn relaunch_elevated(args: &[String]) -> io::Result<()>;
-pub fn ui_lang_ukrainian() -> bool;
+pub fn ui_language() -> u16; // LANGID; the app maps it to a UI language
 pub mod shell { open, reveal, properties, copy_to_clipboard(text),
                 recycle(&[PathBuf]), delete_permanently(&[PathBuf]),
                 empty_recycle_bin(Option<char>), recycle_bin_size(Option<char>) -> (u64, u64),

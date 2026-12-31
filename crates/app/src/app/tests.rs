@@ -6,6 +6,7 @@ use ringscan_core::NodeId;
 
 use super::{App, Options};
 use crate::actions::Action;
+use crate::settings::LangPref;
 
 /// An `App` showing demo data in a window of `size` points.
 struct Rig {
@@ -16,8 +17,23 @@ struct Rig {
     time: f64,
 }
 
+/// Every UI language, for the layout tests (German and French labels are
+/// the longest).
+const LANGS: [LangPref; 6] = [
+    LangPref::En,
+    LangPref::Uk,
+    LangPref::Es,
+    LangPref::De,
+    LangPref::Fr,
+    LangPref::Zh,
+];
+
 impl Rig {
     fn new(w: f32, h: f32) -> Rig {
+        Rig::in_lang(w, h, LangPref::En)
+    }
+
+    fn in_lang(w: f32, h: f32, lang: LangPref) -> Rig {
         let ctx = Context::default();
         let cc = eframe::CreationContext::_new_kittest(ctx.clone());
         let app = App::new(
@@ -34,6 +50,9 @@ impl Rig {
             size: vec2(w, h),
             time: 0.0,
         };
+        // The headless tests do not follow the host's display language, so
+        // their expected labels and layout stay the same everywhere.
+        rig.app.settings.language = lang;
         rig.frames(3);
         rig
     }
@@ -196,23 +215,24 @@ fn shortcuts_stand_down_while_the_support_dialog_is_open() {
 /// (760 x 520), and at full HD everything shows without scrolling.
 #[test]
 fn support_dialog_fits_the_window() {
-    for (w, h) in [(760.0, 520.0), (1366.0, 600.0), (1920.0, 1080.0)] {
-        let mut rig = Rig::new(w, h);
+    let sizes = [(760.0, 520.0), (1366.0, 600.0), (1920.0, 1080.0)];
+    for ((w, h), lang) in sizes.into_iter().flat_map(|s| LANGS.map(|l| (s, l))) {
+        let mut rig = Rig::in_lang(w, h, lang);
         rig.act(Action::ShowSupport);
         rig.frames(2);
         let screen = screen(&rig);
         let dialog = rig.app.support.rect.expect("dialog drawn");
-        assert!(screen.contains_rect(dialog), "{w}x{h}: {dialog:?}");
+        assert!(screen.contains_rect(dialog), "{lang:?} {w}x{h}: {dialog:?}");
         let probes = &rig.app.support.probes;
         for name in ["jar", "copy-usdt", "copy-btc", "donate-page", "close"] {
             let r = probes
                 .iter()
                 .find(|(k, _)| *k == name)
                 .map(|&(_, r)| r)
-                .unwrap_or_else(|| panic!("{w}x{h}: no {name} probe"));
+                .unwrap_or_else(|| panic!("{lang:?} {w}x{h}: no {name} probe"));
             assert!(
                 dialog.contains_rect(r),
-                "{w}x{h}: {name} {r:?} outside {dialog:?}"
+                "{lang:?} {w}x{h}: {name} {r:?} outside {dialog:?}"
             );
         }
     }
@@ -222,7 +242,13 @@ fn support_dialog_fits_the_window() {
 /// bottom items (the demo has two drives; `panels` tests cover four).
 #[test]
 fn sidebar_blocks_do_not_overlap_in_a_low_window() {
-    let mut rig = Rig::new(760.0, 520.0);
+    for lang in LANGS {
+        sidebar_fits(lang);
+    }
+}
+
+fn sidebar_fits(lang: LangPref) {
+    let mut rig = Rig::in_lang(760.0, 520.0, lang);
     rig.frames(2);
     let probe = |name: &str| {
         rig.app
@@ -230,16 +256,19 @@ fn sidebar_blocks_do_not_overlap_in_a_low_window() {
             .iter()
             .find(|(k, _)| *k == name)
             .map(|&(_, r)| r)
-            .unwrap_or_else(|| panic!("no {name} probe"))
+            .unwrap_or_else(|| panic!("{lang:?}: no {name} probe"))
     };
     let (pick, bin, link) = (
         probe("choose-folder"),
         probe("recycle-bin"),
         probe("support"),
     );
-    assert!(pick.bottom() <= bin.top(), "{pick:?} over {bin:?}");
-    assert!(bin.bottom() <= link.top());
-    assert!(screen(&rig).contains_rect(link));
+    assert!(
+        pick.bottom() <= bin.top(),
+        "{lang:?}: {pick:?} over {bin:?}"
+    );
+    assert!(bin.bottom() <= link.top(), "{lang:?}");
+    assert!(screen(&rig).contains_rect(link), "{lang:?}");
 }
 
 /// Demo data shows its dates as stored (no machine time zone), so
@@ -430,4 +459,71 @@ fn the_smallest_window_has_room_for_names() {
     assert_eq!(geo.bounds.len(), 4);
     rig.frames(2);
     assert!(rig.app.label_count >= 4, "{} labels", rig.app.label_count);
+}
+
+/// At the minimum size every language leaves the toolbar room for the
+/// search box and the address bar, and the details panel stays inside the
+/// window (long tab names once pushed it out).
+#[test]
+fn toolbar_and_details_fit_the_smallest_window() {
+    for lang in LANGS {
+        let mut rig = Rig::in_lang(760.0, 520.0, lang);
+        rig.frames(5);
+        let probe = |name: &str| {
+            rig.app
+                .toolbar_probes
+                .iter()
+                .find(|(k, _)| *k == name)
+                .map(|&(_, r)| r)
+                .unwrap_or_else(|| panic!("{lang:?}: no {name} probe"))
+        };
+        let (address, search) = (probe("address"), probe("search"));
+        assert!(address.width() >= 32.0, "{lang:?}: address {address:?}");
+        assert!(address.right() <= search.left(), "{lang:?}: {search:?}");
+        // The panel is 280 wide at most in a window this narrow.
+        let details = screen(&rig).right() - rig.app.chart_rect.right();
+        assert!(
+            (279.0..=282.0).contains(&details),
+            "{lang:?}: details panel {details} wide"
+        );
+    }
+}
+
+/// Every language can be picked with the mouse in the settings menu, which
+/// stays open (a combo box there closed the menu instead of opening).
+#[test]
+fn languages_can_be_picked_in_the_settings_menu() {
+    fn click(rig: &mut Rig, name: &str) {
+        let pos = rig
+            .app
+            .toolbar_probes
+            .iter()
+            .find(|(k, _)| *k == name)
+            .map(|(_, r)| r.center())
+            .unwrap_or_else(|| panic!("no {name} probe"));
+        let button = |pressed| Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        };
+        rig.step(vec![Event::PointerMoved(pos)]);
+        rig.step(vec![button(true)]);
+        rig.step(vec![button(false)]);
+        rig.frames(2);
+    }
+    let mut rig = Rig::new(760.0, 520.0);
+    click(&mut rig, "settings");
+    for (name, lang) in [
+        ("lang-uk", LangPref::Uk),
+        ("lang-es", LangPref::Es),
+        ("lang-de", LangPref::De),
+        ("lang-fr", LangPref::Fr),
+        ("lang-zh", LangPref::Zh),
+        ("lang-auto", LangPref::Auto),
+        ("lang-en", LangPref::En),
+    ] {
+        click(&mut rig, name);
+        assert_eq!(rig.app.settings.language, lang);
+    }
 }

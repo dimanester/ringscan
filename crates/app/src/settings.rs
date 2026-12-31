@@ -42,11 +42,18 @@ fn version_zero() -> u32 {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LangPref {
-    /// Follow the Windows display language.
-    #[default]
-    Auto,
     Uk,
+    Zh,
+    Es,
+    De,
+    Fr,
     En,
+    /// Follow the Windows display language. Also what an unknown value in
+    /// the file (a language this build does not have) reads as; serde wants
+    /// that variant last.
+    #[default]
+    #[serde(other)]
+    Auto,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -230,12 +237,15 @@ impl Settings {
     }
 
     /// The UI language: the explicit choice, or the OS language for Auto.
-    pub fn lang(&self, os_ukrainian: bool) -> Lang {
+    pub fn lang(&self, os: Lang) -> Lang {
         match self.language {
             LangPref::Uk => Lang::Uk,
+            LangPref::Zh => Lang::Zh,
+            LangPref::Es => Lang::Es,
+            LangPref::De => Lang::De,
+            LangPref::Fr => Lang::Fr,
             LangPref::En => Lang::En,
-            LangPref::Auto if os_ukrainian => Lang::Uk,
-            LangPref::Auto => Lang::En,
+            LangPref::Auto => os,
         }
     }
 }
@@ -256,6 +266,36 @@ mod tests {
         assert!(!s.show_free);
         assert_eq!(s.version, VERSION);
         assert!(!s.layout_params(12).show_free);
+    }
+
+    #[test]
+    fn language_choice_and_system_default() {
+        let mut s = Settings::default();
+        // Auto follows the Windows display language.
+        for os in [Lang::Uk, Lang::En, Lang::Es, Lang::De, Lang::Fr, Lang::Zh] {
+            assert_eq!(s.lang(os), os);
+        }
+        // An explicit choice wins over the Windows language.
+        for (pref, lang) in [
+            (LangPref::Uk, Lang::Uk),
+            (LangPref::En, Lang::En),
+            (LangPref::Es, Lang::Es),
+            (LangPref::De, Lang::De),
+            (LangPref::Fr, Lang::Fr),
+            (LangPref::Zh, Lang::Zh),
+        ] {
+            s.language = pref;
+            assert_eq!(s.lang(Lang::Uk), lang);
+            assert_eq!(s.lang(Lang::En), lang);
+        }
+        // A language this build does not know falls back to Auto.
+        let unknown: LangPref = serde_json::from_str("\"Xx\"").unwrap();
+        assert_eq!(unknown, LangPref::Auto);
+        // The choice survives saving and loading.
+        s.language = LangPref::Fr;
+        let saved = serde_json::to_string(&s).unwrap();
+        let loaded: Settings = serde_json::from_str(&saved).unwrap();
+        assert_eq!(loaded.language, LangPref::Fr);
     }
 
     #[test]

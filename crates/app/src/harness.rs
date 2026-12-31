@@ -26,7 +26,7 @@
 //! | `key <Name> [ctrl] [shift] [alt]` | egui key name (`Escape`, `F5`, `Delete`, `A`, `ArrowLeft`, ...) |
 //! | `type <text>` | text input |
 //! | `shot <file.png>` | screenshot (waits until written) |
-//! | `lang uk\|en\|auto`, `theme light\|dark\|system`, `colors folders\|types\|age` | settings |
+//! | `lang uk\|en\|es\|de\|fr\|zh\|auto`, `theme light\|dark\|system`, `colors folders\|types\|age` | settings |
 //! | `zoom <path>` | focus a folder by path (or `/` for the root) |
 //! | `select <path>` | select a node by path (then `key Delete` asks to recycle it) |
 //! | `scan <path>` | what "Choose folder…" does with the folder (a tree in memory that has it, else a new scan) |

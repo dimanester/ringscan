@@ -41,6 +41,10 @@ impl App {
                     self.settings.language = match l.as_str() {
                         "uk" => LangPref::Uk,
                         "en" => LangPref::En,
+                        "es" => LangPref::Es,
+                        "de" => LangPref::De,
+                        "fr" => LangPref::Fr,
+                        "zh" => LangPref::Zh,
                         _ => LangPref::Auto,
                     }
                 }
@@ -192,7 +196,7 @@ impl App {
             out.push(("ok", c.ok_rect.map(|r| r.center())));
             out.push(("cancel", c.cancel_rect.map(|r| r.center())));
         }
-        for &(k, r) in &self.sidebar_probes {
+        for &(k, r) in self.sidebar_probes.iter().chain(&self.toolbar_probes) {
             out.push((k, Some(r.center())));
         }
         for &(k, r) in &self.support.probes {
@@ -351,7 +355,7 @@ impl App {
             "system": { "drives": drives, "drive_space": drive_space, "recycle_bin": self.recycle,
                         "elevated": self.elevated, "explorer_menu": self.explorer_menu,
                         "explorer_menu_exe": crate::platform::context_menu_exe(),
-                        "os_uk": self.os_uk, "relaunch_args": self.relaunch_args, "memory": memory,
+                        "os_lang": format!("{:?}", self.os_lang), "relaunch_args": self.relaunch_args, "memory": memory,
                         "busy": self.destructive.is_some() },
             "tree": tree_info,
             "cache": cache,
@@ -368,6 +372,7 @@ impl App {
             "window": { "width": screen.width(), "height": screen.height(), "ppp": ctx.pixels_per_point() },
             "chart_rect": [self.chart_rect.min.x, self.chart_rect.min.y, self.chart_rect.max.x, self.chart_rect.max.y],
             "font": self.ui_font,
+            "fallback_fonts": ctx.fonts(|f| f.discovered_fonts().iter().map(|i| i.name.clone()).collect::<Vec<_>>()),
             "toasts": self.toasts.items.iter().map(|t| t.text.clone()).collect::<Vec<_>>(),
             "clipboard": self.last_copied,
             "support": { "open": self.support.open, "opened_url": self.opened_url },
